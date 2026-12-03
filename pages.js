@@ -8,7 +8,7 @@ function home(){
  let hero=HERO_MARKUP;
  const parts=state.title.split(':');
  hero=hero.replace('<span class="hello">Знакомьтесь:</span>',parts.length>1?'<span class="hello">'+esc(parts.shift())+':</span>':'');
- hero=hero.replace('<span class="hero-name">глюпики</span>','<span class="hero-name">'+esc(parts.join(':')||state.title)+'</span>');
+ hero=hero.replace('<span class="hero-name">Глюпики</span>','<span class="hero-name">'+esc(parts.join(':')||state.title)+'</span>');
  hero=hero.replace('ваши маленькие<br>керамические друзья',esc(state.intro));
  const rest=legacyHome();return hero+'<div class="page-content home-sections">'+rest.slice(rest.indexOf('<section class="section individuality">'))+'</div>';
 }
