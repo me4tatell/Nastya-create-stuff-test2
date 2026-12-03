@@ -1,0 +1,1799 @@
+:root {
+  --bg-paper: #f6efe1;
+  --bg-stage: #fddfd0;
+  --bg-tile: #fbf7ee;
+  --bg-tile-active: #fffdf9;
+  --ink: #3b2b20;
+  --ink-soft: #685546;
+  --ink-muted: #8b7767;
+  --pencil-light: rgba(59, 43, 32, 0.32);
+  --pencil-mid: rgba(59, 43, 32, 0.56);
+  --pencil-dark: #3b2b20;
+  --violet-main: #6a4995;
+  --violet-deep: #593b82;
+  --violet-line: #492f6c;
+  --radius-ui: 6px;
+  --font-display: 'Pangolin', 'Nunito', system-ui, sans-serif;
+  --font-body: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Фоновые ручные карандашные дудлы — крупнее, чаще и с живым покачиванием */
+.doodle-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.doodle-item {
+  position: absolute;
+  opacity: 0.58;
+}
+
+.doodle-float {
+  display: block;
+  animation: doodleAmbient var(--doodle-dur, 8s) ease-in-out var(--doodle-delay, 0s) infinite;
+  will-change: transform;
+}
+
+@keyframes doodleAmbient {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  35% {
+    transform: translate3d(var(--doodle-dx, 4px), -6px, 0) rotate(var(--doodle-spin, 7deg)) scale(1.06);
+  }
+  70% {
+    transform: translate3d(calc(var(--doodle-dx, 4px) * -0.7), 4px, 0) rotate(calc(var(--doodle-spin, 7deg) * -0.8)) scale(0.96);
+  }
+}
+
+/* Контейнер страницы (запас справа под вылезающего из кнопки персонажа и реплику «Курлык!») */
+.page-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1256px;
+  margin: 0 auto;
+  padding: 16px 106px 28px 28px;
+}
+
+/* Верхняя шапка */
+.fitting-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.main-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(40px, 4.4vw, 54px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Кнопки шапки с единым скруглением как у кнопки корзины */
+.sketch-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 16px;
+  border: 1.3px solid var(--pencil-mid);
+  border-radius: var(--radius-ui);
+  background: var(--bg-tile);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.sketch-btn:hover {
+  background: var(--bg-tile-active);
+  border-color: var(--pencil-dark);
+  transform: translateY(-1px);
+}
+
+.sketch-btn:active {
+  transform: translateY(0);
+}
+
+.btn-icon {
+  flex-shrink: 0;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-random:hover .btn-icon {
+  transform: rotate(22deg);
+}
+
+.cart-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--violet-main);
+  color: #fffaf5;
+  font-size: 13px;
+  font-weight: 800;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cart-badge.bump {
+  transform: scale(1.22);
+}
+
+/* Основная двухколоночная сетка */
+.fitting-grid {
+  display: grid;
+  grid-template-columns: minmax(380px, 470px) minmax(420px, 1fr);
+  gap: 44px;
+  align-items: start;
+}
+
+.stage-column {
+  position: sticky;
+  top: 20px;
+}
+
+/* ==========================================================================
+   ЛЕВАЯ КОЛОНКА: СЦЕНА В ТОНКОЙ КАРАНДАШНОЙ РАМКЕ (БЛИЗКО К МОКАПУ)
+   ========================================================================== */
+
+.stage-frame {
+  position: relative;
+  background: var(--bg-stage);
+  border-radius: var(--radius-ui);
+  overflow: hidden;
+}
+
+.stage-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.35px solid rgba(59, 43, 32, 0.44);
+  box-shadow: inset 0 0 0 2px rgba(59, 43, 32, 0.07);
+  pointer-events: none;
+  z-index: 15;
+}
+
+.stage-viewport {
+  position: relative;
+  width: 100%;
+  height: 456px;
+  border-radius: var(--radius-ui);
+  user-select: none;
+  overflow: hidden;
+}
+
+/* Светло-персиковый пастельный акцентный фон просмотра глюпиков и шапочек */
+.studio-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 246, 240, 0.85) 0%, rgba(255, 246, 240, 0) 62%),
+    linear-gradient(180deg, #fee7db 0%, #fddfd0 68%, #fbd3bf 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Скругленный цилиндрический подиум без резкой грани между верхом и боковиной */
+.stage-pedestal {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 66%;
+  height: 130px;
+  transform: translate3d(-50%, 0, 0);
+  pointer-events: none;
+  z-index: 2;
+  will-change: transform;
+}
+
+.pedestal-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pedestal-top {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 76px;
+  height: 50px;
+  border-radius: 50%;
+  background: transparent;
+  overflow: visible;
+}
+
+/* Чистые стрелки < > прямо на сцене, как на мокапе */
+.stage-nav {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.stage-nav--hat {
+  top: 90px;
+  padding: 0 56px;
+}
+
+.stage-nav--glupik {
+  top: 246px;
+  padding: 0 18px;
+}
+
+.stage-chevron {
+  pointer-events: auto;
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.18s ease, transform 0.2s ease;
+}
+
+.stage-chevron:hover {
+  color: var(--ink);
+  transform: scale(1.18);
+}
+
+.stage-chevron:active {
+  transform: scale(0.95);
+}
+
+/* ==========================================================================
+   КОМПОЗИТИНГ И МЯГКИЕ ПЕРЕХОДЫ НА GPU-БУФЕРАХ
+   ========================================================================== */
+
+.actor-rig {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* Живое мягкое дыхание персонажа на подиуме в покое */
+.actor-idle-breathe {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 372px;
+  animation: actorIdleLife 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes actorIdleLife {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -2.5px, 0) scale3d(0.993, 1.012, 1) rotate(0.45deg);
+  }
+}
+
+/* 1. Реалистичная мягкая тёплая тень по всей ширине основания глюпика */
+.ground-shadow-group {
+  position: absolute;
+  left: var(--shadow-cx, 50%);
+  top: var(--shadow-cy, 28px);
+  width: var(--shadow-w, 160px);
+  height: 46px;
+  transform: translate3d(-50%, -50%, 0);
+  pointer-events: none;
+  z-index: 2;
+  will-change: transform, width, left;
+  transition:
+    left 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shadow-ambient {
+  position: absolute;
+  left: -22%;
+  right: -22%;
+  top: -4px;
+  bottom: -10px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 48%,
+    rgba(92, 58, 30, 0.14) 0%,
+    rgba(92, 58, 30, 0.12) 40%,
+    rgba(92, 58, 30, 0.05) 68%,
+    rgba(92, 58, 30, 0) 94%
+  );
+  filter: blur(7px);
+}
+
+.shadow-penumbra {
+  position: absolute;
+  left: -7%;
+  right: -7%;
+  top: 7px;
+  height: 25px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 48%,
+    rgba(62, 36, 18, 0.25) 0%,
+    rgba(62, 36, 18, 0.22) 46%,
+    rgba(66, 38, 19, 0.10) 74%,
+    rgba(66, 38, 19, 0) 96%
+  );
+  filter: blur(4.2px);
+}
+
+.shadow-contact {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  top: 15px;
+  height: 11px;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 46%,
+    rgba(38, 20, 8, 0.43) 0%,
+    rgba(38, 20, 8, 0.39) 56%,
+    rgba(44, 24, 10, 0.19) 80%,
+    rgba(44, 24, 10, 0) 98%
+  );
+  filter: blur(2.4px);
+}
+
+/* 2. Слои глюпика и шапочки с перспективой для объемного вращения вихрем */
+.glupik-stage-layer,
+.hat-stage-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  perspective: 980px;
+}
+
+/* Оверлей рисованного мультяшного вихря-торнадо поверх персонажа и шапочки */
+.whirlwind-fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.whirl-sprite {
+  --whirl-flip: 1;
+  position: absolute;
+  left: 50%;
+  transform: translate3d(-50%, -50%, 0) scaleX(var(--whirl-flip));
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.whirl-sprite svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 3px 8px rgba(74, 48, 108, 0.16));
+}
+
+.whirl-sprite--glupik {
+  width: 324px;
+  height: 252px;
+  top: 266px;
+}
+
+.whirl-sprite--hat {
+  width: 214px;
+  height: 138px;
+  top: 132px;
+}
+
+.vortex-ribbon-bg {
+  stroke-dasharray: 170 68;
+  stroke-dashoffset: 0;
+}
+
+.vortex-ribbon-line {
+  stroke-dasharray: 118 56;
+  stroke-dashoffset: 0;
+}
+
+/* Активная фаза вихря — ярко читаемый 660ms мультяшный торнадо */
+.whirl-sprite.is-whirling {
+  animation: whirlEnvelope 660ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.whirl-sprite--hat.is-whirling {
+  animation-duration: 580ms;
+}
+
+.whirl-sprite.is-whirling .vortex-ribbon-bg {
+  animation: vortexDashRun 640ms linear forwards;
+}
+
+.whirl-sprite.is-whirling .vortex-ribbon-line {
+  animation: vortexDashRun 540ms linear forwards;
+}
+
+.whirl-sprite.is-whirling .band-1,
+.whirl-sprite.is-whirling .band-3 {
+  animation: vortexBandSwayA 640ms ease-in-out forwards;
+}
+
+.whirl-sprite.is-whirling .band-2,
+.whirl-sprite.is-whirling .band-4 {
+  animation: vortexBandSwayB 640ms ease-in-out forwards;
+}
+
+.whirl-sprite.is-whirling .puff-left {
+  transform-origin: 50px 120px;
+  animation: vortexPuffLeft 640ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.whirl-sprite.is-whirling .puff-right {
+  transform-origin: 260px 120px;
+  animation: vortexPuffRight 640ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.whirl-sprite.is-whirling .vortex-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vortexStarSpin 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes whirlEnvelope {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(calc(0.68 * var(--whirl-flip)), 0.82) rotate(-6deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(-50%, -50%, 0) scale(calc(1.04 * var(--whirl-flip)), 1.02) rotate(3deg);
+  }
+  58% {
+    opacity: 0.96;
+    transform: translate3d(-50%, -50%, 0) scale(calc(1.08 * var(--whirl-flip)), 1) rotate(-3deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(calc(1.24 * var(--whirl-flip)), 0.90) rotate(7deg);
+  }
+}
+
+@keyframes vortexDashRun {
+  0% {
+    stroke-dashoffset: 0px;
+  }
+  100% {
+    stroke-dashoffset: -460px;
+  }
+}
+
+@keyframes vortexBandSwayA {
+  0% { transform: translateX(-18px) scaleX(0.92); }
+  32% { transform: translateX(20px) scaleX(1.06); }
+  68% { transform: translateX(-14px) scaleX(0.96); }
+  100% { transform: translateX(10px) scaleX(1.02); }
+}
+
+@keyframes vortexBandSwayB {
+  0% { transform: translateX(18px) scaleX(0.92); }
+  32% { transform: translateX(-20px) scaleX(1.06); }
+  68% { transform: translateX(14px) scaleX(0.96); }
+  100% { transform: translateX(-10px) scaleX(1.02); }
+}
+
+@keyframes vortexPuffLeft {
+  0% { opacity: 0; transform: translateX(16px) scale(0.5); }
+  28% { opacity: 0.95; transform: translateX(-6px) scale(1.08); }
+  100% { opacity: 0; transform: translateX(-28px) translateY(-8px) scale(0.75); }
+}
+
+@keyframes vortexPuffRight {
+  0% { opacity: 0; transform: translateX(-16px) scale(0.5); }
+  28% { opacity: 0.95; transform: translateX(6px) scale(1.08); }
+  100% { opacity: 0; transform: translateX(28px) translateY(-8px) scale(0.75); }
+}
+
+@keyframes vortexStarSpin {
+  0% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  30% { opacity: 1; transform: scale(1.2) rotate(75deg); }
+  70% { opacity: 0.9; transform: scale(0.95) rotate(150deg); }
+  100% { opacity: 0; transform: scale(0.2) rotate(220deg); }
+}
+
+/* 2б. Жёлтая магия при смене шапочки: векторные искры и лучи во все стороны */
+.magic-hat-fx {
+  position: absolute;
+  left: 50%;
+  top: 132px;
+  width: 244px;
+  height: 192px;
+  transform: translate3d(-50%, -50%, 0);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.magic-hat-fx svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 2px 6px rgba(218, 142, 12, 0.28));
+}
+
+.magic-ray {
+  stroke-dasharray: 46;
+  stroke-dashoffset: 46;
+}
+
+.magic-glow-ring {
+  transform-origin: 120px 95px;
+}
+
+.magic-spark {
+  transform-origin: 120px 95px;
+}
+
+.magic-hat-fx.is-casting {
+  animation: magicHatEnvelope 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.magic-hat-fx.is-casting .magic-glow-ring {
+  animation: magicGlowBurst 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.magic-hat-fx.is-casting .magic-ray {
+  animation: magicRayShoot 560ms cubic-bezier(0.18, 0.9, 0.32, 1) forwards;
+}
+
+.magic-hat-fx.is-casting .magic-spark {
+  animation: magicSparkFly 660ms cubic-bezier(0.16, 0.92, 0.3, 1) forwards;
+}
+
+.magic-hat-fx.is-casting .spark-2,
+.magic-hat-fx.is-casting .spark-5,
+.magic-hat-fx.is-casting .spark-8 {
+  animation-delay: 28ms;
+}
+
+.magic-hat-fx.is-casting .spark-4,
+.magic-hat-fx.is-casting .spark-7,
+.magic-hat-fx.is-casting .spark-10,
+.magic-hat-fx.is-casting .spark-11 {
+  animation-delay: 52ms;
+}
+
+@keyframes magicHatEnvelope {
+  0% { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(0.86); }
+  12% { opacity: 1; transform: translate3d(-50%, -50%, 0) scale(1); }
+  70% { opacity: 0.96; transform: translate3d(-50%, -50%, 0) scale(1.04); }
+  100% { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(1.1); }
+}
+
+@keyframes magicGlowBurst {
+  0% { opacity: 0; transform: scale(0.35) rotate(0deg); }
+  25% { opacity: 0.95; transform: scale(1.15) rotate(24deg); }
+  100% { opacity: 0; transform: scale(2.05) rotate(68deg); }
+}
+
+@keyframes magicRayShoot {
+  0% { opacity: 0; stroke-dashoffset: 42px; }
+  24% { opacity: 1; stroke-dashoffset: 0px; }
+  100% { opacity: 0; stroke-dashoffset: -44px; }
+}
+
+@keyframes magicSparkFly {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.25);
+  }
+  20% {
+    opacity: 1;
+    transform: translate3d(calc(var(--tx) * 0.48), calc(var(--ty) * 0.48), 0) rotate(calc(var(--rot) * 0.45)) scale(1.22);
+  }
+  68% {
+    opacity: 0.95;
+    transform: translate3d(calc(var(--tx) * 0.96), calc(var(--ty) * 0.96), 0) rotate(calc(var(--rot) * 0.9)) scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--tx) * 1.18), calc(var(--ty) * 1.18), 0) rotate(var(--rot)) scale(0.2);
+  }
+}
+
+/* 2в. Спокойная полупрозрачная волна при касании персонажа */
+.nudge-calm-fx {
+  position: absolute;
+  left: 50%;
+  top: 280px;
+  width: 224px;
+  height: 142px;
+  transform: translate3d(-50%, -50%, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nudge-calm-fx svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.nudge-calm-fx.is-rippling {
+  animation: calmRippleWave 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes calmRippleWave {
+  0% { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(0.84, 0.92); }
+  32% { opacity: 0.24; transform: translate3d(-50%, -50%, 0) scale(1.02, 1.04); }
+  100% { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(1.16, 0.96); }
+}
+
+.glupik-stage-layer {
+  z-index: 4;
+}
+
+.hat-stage-layer {
+  z-index: 6;
+}
+
+.glupik-slot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--glupik-size, 420px);
+  height: var(--glupik-size, 420px);
+  opacity: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.glupik-slot.is-current {
+  opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.glupik-canvas,
+.head-shadow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.head-shadow-canvas {
+  transition: opacity 0.28s ease;
+}
+
+.hat-slot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--hat-w, 120px);
+  height: var(--hat-h, 120px);
+  opacity: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.hat-slot.is-current {
+  opacity: 1;
+}
+
+.hat-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Кнопка «Случайный образ» и подпись под блоком переодевалки */
+.stage-footer {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.craft-disclaimer {
+  margin: 0 2px 0;
+  font-size: 14.5px;
+  line-height: 1.48;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+/* ==========================================================================
+   ПРАВАЯ КОЛОНКА: ОТКРЫТАЯ КАРАНДАШНАЯ ВЕРСТКА
+   ========================================================================== */
+
+.controls-column {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.control-block {
+  display: flex;
+  flex-direction: column;
+}
+
+.block-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.block-label {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.block-current-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.block-current-value::before {
+  content: "· ";
+  color: var(--ink-muted);
+}
+
+/* На десктопе кнопки глюпиков начинаются строго на одной линии с верхней границей переодевалки */
+@media (min-width: 981px) {
+  .control-block--species > .block-header {
+    height: 22px;
+    margin-top: -38px;
+    margin-bottom: 16px;
+  }
+}
+
+/* 1. Кнопки выбора глюпика: адаптация механики anitamostofa.com (.am-launch) + белый круг справа */
+.species-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 20px;
+  padding: 0 0 2px;
+}
+
+.species-card {
+  --sp-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 58px;
+  padding: 0 58px 0 15px;
+  margin: 0;
+  border: 0;
+  border-radius: var(--radius-ui);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-body);
+  cursor: pointer;
+  text-align: left;
+  isolation: isolate;
+  overflow: visible;
+  z-index: 1;
+  transition: transform 260ms var(--sp-ease);
+}
+
+.species-card:focus-visible {
+  outline: 2.5px solid var(--violet-main);
+  outline-offset: 4px;
+}
+
+/* Внутренний слой заливки с облачками (адаптация .am-paint + .am-smoke) */
+.sp-paint {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--bg-tile);
+  z-index: 0;
+}
+
+.sp-paint::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #ece3f9;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.sp-smoke {
+  position: absolute;
+  width: 96px;
+  height: 86px;
+  right: 8px;
+  top: 10px;
+  opacity: 0;
+  border-radius: 48% 52% 42% 58%;
+  background:
+    radial-gradient(circle at 32% 26%, #f8f2ff 0 27%, transparent 28%),
+    radial-gradient(circle at 72% 38%, #ecdefb 0 30%, transparent 31%),
+    radial-gradient(circle at 44% 65%, #e1d0f7 0 48%, transparent 49%);
+  transform: translate(14px, 5px) scale(0.16);
+  transition: opacity 180ms ease, transform 0s 180ms;
+  pointer-events: none;
+}
+
+.sp-smoke-two {
+  right: 26px;
+  top: 4px;
+}
+
+.sp-smoke-three {
+  right: 0;
+  top: 14px;
+}
+
+/* Контурная рамка кнопки с единым скруглением */
+.sp-border {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.25px solid var(--pencil-light);
+  pointer-events: none;
+  z-index: 2;
+  transition: border-color 200ms ease, border-width 180ms ease;
+}
+
+/* Крупное наименование глюпика слева (без числа цветов) */
+.species-title {
+  position: relative;
+  z-index: 3;
+  font-size: 18.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  transition: color 200ms ease;
+}
+
+/* Белый круг справа с глюпиком: в покое внутри кнопки, при нажатии/выборе увеличивается и выезжает за край */
+.species-badge {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid rgba(59, 43, 32, 0.14);
+  box-shadow: 0 2px 5px rgba(59, 43, 32, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate3d(0, -50%, 0) scale(1);
+  transform-origin: center center;
+  z-index: 4;
+  pointer-events: none;
+  transition:
+    transform 520ms var(--sp-ease),
+    box-shadow 300ms ease,
+    border-color 240ms ease;
+  will-change: transform;
+}
+
+.species-badge canvas {
+  width: 37px;
+  height: 37px;
+  display: block;
+}
+
+/* Ховер по невыбранной карточке: живой предпросмотр облаков и приподнимание круга */
+.species-card:not(.is-active):hover {
+  z-index: 8;
+}
+
+.species-card:not(.is-active):hover .sp-border {
+  border-color: var(--pencil-mid);
+  border-width: 1.4px;
+}
+
+.species-card:not(.is-active):hover .sp-smoke {
+  opacity: 0.85;
+  transform: translate(-58px, 0) scale(2.6);
+  transition: transform 950ms var(--sp-ease), opacity 140ms linear;
+}
+
+.species-card:not(.is-active):hover .sp-smoke-two {
+  transform: translate(-30px, -22px) scale(2.4);
+  transition-delay: 80ms;
+}
+
+.species-card:not(.is-active):hover .sp-smoke-three {
+  transform: translate(18px, -10px) scale(2.4);
+  transition-delay: 160ms;
+}
+
+.species-card:not(.is-active):hover .sp-paint::after {
+  opacity: 0.45;
+  transition: opacity 360ms ease 260ms;
+}
+
+.species-card:not(.is-active):hover .species-badge {
+  transform: translate3d(7px, calc(-50% - 4px), 0) scale(1.26);
+  box-shadow: 0 5px 12px rgba(59, 43, 32, 0.14);
+}
+
+/* Нажатое / выбранное состояние («нажата»): увеличенный белый круг с глюпиком выезжает за границу кнопки */
+.species-card.is-active,
+.species-card:active {
+  z-index: 6;
+}
+
+.species-card.is-active .sp-smoke,
+.species-card:active .sp-smoke {
+  opacity: 1;
+  transform: translate(-66px, 0) scale(2.9);
+  transition: transform 980ms var(--sp-ease), opacity 140ms linear;
+}
+
+.species-card.is-active .sp-smoke-two,
+.species-card:active .sp-smoke-two {
+  transform: translate(-34px, -24px) scale(2.7);
+  transition-delay: 80ms;
+}
+
+.species-card.is-active .sp-smoke-three,
+.species-card:active .sp-smoke-three {
+  transform: translate(20px, -12px) scale(2.7);
+  transition-delay: 160ms;
+}
+
+.species-card.is-active .sp-paint::after,
+.species-card:active .sp-paint::after {
+  opacity: 1;
+  transition: opacity 380ms ease 220ms;
+}
+
+.species-card.is-active .sp-border {
+  border: 2px solid var(--violet-main);
+  box-shadow: inset 0 0 0 1px rgba(106, 73, 149, 0.14);
+}
+
+.species-card.is-active .species-title {
+  color: #2d1d45;
+}
+
+.species-card.is-active .species-badge,
+.species-card:active .species-badge {
+  transform: translate3d(10px, calc(-50% - 5px), 0) scale(1.42);
+  border-color: rgba(106, 73, 149, 0.34);
+  box-shadow: 0 6px 14px rgba(68, 42, 108, 0.20);
+}
+
+/* 2. Плоские кружочки цвета с тонкой карандашной обводкой (как на мокапе) */
+.color-swatches {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 3px 2px;
+}
+
+.swatch-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.25px solid rgba(59, 43, 32, 0.55);
+  background: var(--swatch-bg, #ccc);
+  box-shadow: none;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+/* Внешнее тонкое карандашное колечко вокруг активного цвета */
+.swatch-btn::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1.7px solid var(--violet-main);
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  pointer-events: none;
+}
+
+.swatch-btn:hover {
+  transform: scale(1.07);
+  border-color: var(--pencil-dark);
+}
+
+.swatch-btn.is-active::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.single-color-note {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+/* 3. Плитки шапочек: скругление квадратов такое же, как у кнопки корзины */
+.hats-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hat-tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-ui);
+  border: 1.25px solid var(--pencil-light);
+  background: var(--bg-tile);
+  cursor: pointer;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.hat-tile:hover {
+  background: var(--bg-tile-active);
+  border-color: var(--pencil-mid);
+  transform: translateY(-2px);
+  z-index: 2;
+}
+
+.hat-tile.is-wearing {
+  background: var(--bg-tile-active);
+  border-color: var(--violet-main);
+  box-shadow: inset 0 0 0 1px var(--violet-main);
+}
+
+.hat-tile.is-in-bundle:not(.is-wearing) {
+  background: #f5f1fa;
+  border-color: var(--violet-main);
+  border-width: 1.5px;
+}
+
+.hat-tile-canvas {
+  width: 84%;
+  height: 84%;
+  display: block;
+  pointer-events: none;
+  transition: transform 0.22s ease;
+}
+
+.hat-tile:hover .hat-tile-canvas {
+  transform: scale(1.09) translateY(-1px);
+}
+
+.none-hat-icon {
+  width: 26px;
+  height: 26px;
+  color: var(--ink-muted);
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.hat-tile:hover .none-hat-icon {
+  color: var(--ink);
+  transform: scale(1.06);
+}
+
+/* Квадратная карандашная кнопка "+" для сборки нескольких шапочек */
+.hat-bundle-toggle {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid var(--pencil-mid);
+  background: var(--bg-tile-active);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  padding: 0;
+  transition: opacity 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.hat-tile:hover .hat-bundle-toggle,
+.hat-tile.is-in-bundle .hat-bundle-toggle {
+  opacity: 1;
+}
+
+.hat-tile.is-in-bundle .hat-bundle-toggle {
+  background: var(--violet-main);
+  border-color: var(--violet-main);
+  color: #fff;
+}
+
+.hat-bundle-toggle:hover {
+  background: var(--ink) !important;
+  border-color: var(--ink) !important;
+  color: #fff !important;
+}
+
+/* Подпись названия шапочки при наведении */
+.hat-tile::after {
+  content: attr(data-title);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%) translateY(3px);
+  background: var(--ink);
+  color: #fffaf2;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 3px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  z-index: 20;
+}
+
+.hat-tile:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Подписи правил стоимости шапочек — крупнее, чистым текстом как на мокапе */
+.hat-pricing-note {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pricing-rule-text {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.pricing-rule-text strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.bundle-status-text {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.bundle-status-text.is-promo-near {
+  color: var(--violet-main);
+  font-weight: 700;
+}
+
+.bundle-status-text.is-promo-hit {
+  color: #2f6e4d;
+  font-weight: 700;
+}
+
+/* Полоска выбранного гардероба шапочек */
+.wardrobe-tray {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--pencil-light);
+}
+
+.wardrobe-tray-header {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-bottom: 7px;
+}
+
+.wardrobe-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.wardrobe-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: var(--radius-ui);
+  border: 1.2px solid var(--pencil-light);
+  background: var(--bg-tile);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.wardrobe-chip:hover {
+  border-color: var(--pencil-dark);
+  background: var(--bg-tile-active);
+}
+
+.wardrobe-chip.is-active {
+  border-color: var(--pencil-dark);
+  border-width: 1.6px;
+  background: var(--bg-tile-active);
+}
+
+.chip-remove {
+  margin-left: 2px;
+  color: var(--ink-muted);
+  font-weight: 800;
+}
+.chip-remove:hover {
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   ЦЕНА И ФИОЛЕТОВАЯ КНОПКА С ВЕКТОРНЫМ ПАТТЕРНОМ ГЛЮПИКОВ И ШАПОЧЕК
+   ========================================================================== */
+
+.checkout-block {
+  padding-top: 2px;
+}
+
+.price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.price-main-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.price-current {
+  font-size: 38px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.price-old {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-decoration: line-through;
+}
+
+.discount-tag {
+  padding: 3px 9px;
+  border-radius: var(--radius-ui);
+  border: 1px solid rgba(47, 110, 77, 0.4);
+  background: rgba(47, 110, 77, 0.1);
+  color: #296345;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.price-breakdown {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+/* Кнопка корзины в механике «конверт пластинки + вылезающий справа персонаж» */
+.cta-trigger {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding-bottom: 6px;
+}
+
+.btn-add-to-cart {
+  --cta-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  width: 100%;
+  height: 82px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: #fffaf5;
+  font-family: var(--font-body);
+  cursor: pointer;
+  isolation: isolate;
+  overflow: visible;
+}
+
+.btn-add-to-cart:focus-visible {
+  outline: 3px solid var(--violet-main);
+  outline-offset: 8px;
+}
+
+/* Внешний слой-носитель персонажа: выезжает вправо из-под конверта */
+.cta-peeker {
+  position: absolute;
+  z-index: 0;
+  top: -3px;
+  right: 6px;
+  width: 106px;
+  height: 88px;
+  pointer-events: none;
+  transform: translate3d(-24px, 5px, 0) rotate(-8deg) scale(0.84);
+  transition: transform 880ms var(--cta-ease);
+  will-change: transform;
+}
+
+/* Реплика «Курлык!» рядом с выглядывающим персонажем при нажатии на кнопку (просто текст шрифтом заголовка) */
+.cta-kurlyk {
+  position: absolute;
+  left: 56px;
+  top: -18px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-6px, 10px, 0) rotate(-14deg) scale(0.5);
+  transform-origin: left bottom;
+  text-shadow: 0 1px 0 rgba(255, 250, 242, 0.9);
+}
+
+.cta-kurlyk.is-popping {
+  animation: ctaKurlykPop 1550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ctaKurlykPop {
+  0% {
+    opacity: 0;
+    transform: translate3d(-8px, 10px, 0) rotate(-18deg) scale(0.45);
+  }
+  16% {
+    opacity: 1;
+    transform: translate3d(2px, -3px, 0) rotate(-11deg) scale(1.08);
+  }
+  28% {
+    opacity: 1;
+    transform: translate3d(0, -1px, 0) rotate(-13deg) scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: translate3d(1px, -2px, 0) rotate(-12deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(4px, -9px, 0) rotate(-10deg) scale(0.9);
+  }
+}
+
+/* Вложенный слой персонажа: покачивается независимо от выдвижения носителя */
+.cta-peeker-inner {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 86%;
+  filter: drop-shadow(2px 4px 5px rgba(34, 18, 8, 0.24));
+}
+
+.cta-penguin-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Передний фиолетовый конверт с векторным паттерном на всю длину */
+.cta-sleeve {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 26px;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #7c58ac 0%, #644392 56%, #563680 100%);
+  border: 1.6px solid #281a39;
+  border-radius: var(--radius-ui);
+  box-shadow: 0 6px 0 #472c6d;
+  transform-origin: left bottom;
+  overflow: hidden;
+  transition:
+    transform 880ms var(--cta-ease),
+    box-shadow 320ms var(--cta-ease),
+    background 320ms ease;
+  will-change: transform;
+}
+
+/* Слой с векторным паттерном из глюпиков и шапочек внутри конверта */
+.cta-pattern-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cta-pattern-svg rect {
+  transition: transform 880ms var(--cta-ease);
+}
+
+@keyframes cta-penguin-bob {
+  0%, 100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  35% {
+    transform: rotate(5.5deg) translateY(-3px);
+  }
+  70% {
+    transform: rotate(-3.5deg) translateY(-1px);
+  }
+}
+
+:is(.btn-add-to-cart:hover, .cta-trigger:hover .btn-add-to-cart, .btn-add-to-cart:focus-visible, .btn-add-to-cart.is-speaking) .cta-peeker {
+  transform: translate3d(62px, -12px, 0) rotate(12deg) scale(1);
+}
+
+:is(.btn-add-to-cart:hover, .cta-trigger:hover .btn-add-to-cart, .btn-add-to-cart:focus-visible, .btn-add-to-cart.is-speaking) .cta-peeker-inner {
+  animation: cta-penguin-bob 1500ms ease-in-out infinite;
+}
+
+:is(.btn-add-to-cart:hover, .cta-trigger:hover .btn-add-to-cart, .btn-add-to-cart:focus-visible, .btn-add-to-cart.is-speaking) .cta-sleeve {
+  transform: translateX(-22px) rotate(-1.6deg);
+  background: linear-gradient(135deg, #835eb5 0%, #6b489b 56%, #5c3b89 100%);
+}
+
+:is(.btn-add-to-cart:hover, .cta-trigger:hover .btn-add-to-cart, .btn-add-to-cart:focus-visible, .btn-add-to-cart.is-speaking) .cta-pattern-svg rect {
+  transform: translate3d(8px, -3px, 0);
+}
+
+.btn-add-to-cart:active .cta-sleeve {
+  transform: translateX(-18px) translateY(2px) rotate(-1deg);
+  box-shadow: 0 3px 0 #472c6d;
+  transition-duration: 120ms;
+}
+
+/* Текст кнопки поверх равномерного приглушенного паттерна (без темных пятен-пустот) */
+.cta-text-wrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 12px;
+  background: transparent;
+  text-shadow: 0 1px 4px rgba(34, 16, 58, 0.52);
+}
+
+.btn-main-text {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+}
+
+.btn-sub-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(255, 248, 255, 0.88);
+}
+
+/* ==========================================================================
+   ВЫЕЗЖАЮЩАЯ КОРЗИНА И ТОСТЫ (БЕЗ ЭМОДЗИ, В КАРАНДАШНОЙ ЭСТЕТИКЕ)
+   ========================================================================== */
+
+.cart-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(40, 28, 20, 0.32);
+  z-index: 50;
+}
+
+.cart-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(430px, 92vw);
+  background: var(--bg-paper);
+  border-left: 1.5px solid var(--pencil-mid);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  transform: translate3d(104%, 0, 0);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cart-drawer.is-open {
+  transform: translate3d(0, 0, 0);
+}
+
+.cart-drawer-header {
+  padding: 22px 24px 16px;
+  border-bottom: 1px solid var(--pencil-light);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.cart-drawer-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 400;
+}
+
+.cart-drawer-sub {
+  margin: 4px 0 0;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.cart-close-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-ui);
+  border: 1.2px solid var(--pencil-mid);
+  background: var(--bg-tile);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.cart-items-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cart-empty {
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--ink-muted);
+  font-size: 15.5px;
+  font-weight: 600;
+}
+
+.cart-item-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: var(--radius-ui);
+  background: var(--bg-tile);
+  border: 1.2px solid var(--pencil-light);
+}
+
+.cart-item-preview {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: var(--radius-ui);
+  background: var(--bg-stage);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.cart-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cart-item-title {
+  font-size: 16px;
+  font-weight: 800;
+  margin: 0 0 3px;
+}
+
+.cart-item-hats {
+  font-size: 14px;
+  color: var(--ink-soft);
+  font-weight: 600;
+  margin: 0 0 5px;
+}
+
+.cart-item-price {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.cart-item-remove {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  padding: 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.cart-item-remove:hover {
+  color: var(--ink);
+}
+
+.cart-drawer-footer {
+  padding: 18px 24px 24px;
+  border-top: 1px solid var(--pencil-light);
+  background: var(--bg-tile);
+}
+
+.cart-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.cart-total-row strong {
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.btn-checkout-demo {
+  width: 100%;
+  padding: 15px;
+  border-radius: var(--radius-ui);
+  border: 1.3px solid var(--violet-line);
+  background: var(--violet-main);
+  color: #fffaf5;
+  font-family: var(--font-body);
+  font-size: 16.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.btn-checkout-demo:hover {
+  background: var(--violet-deep);
+}
+
+/* Тосты */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  padding: 12px 20px;
+  border-radius: var(--radius-ui);
+  border: 1.2px solid var(--violet-line);
+  background: var(--violet-main);
+  color: #fffaf5;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(42, 24, 66, 0.22);
+  animation: toastFadeIn 0.26s ease-out;
+}
+
+@keyframes toastFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================================================
+   АДАПТИВНОСТЬ
+   ========================================================================== */
+
+@media (max-width: 980px) {
+  .fitting-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .stage-column {
+    position: static;
+    max-width: 500px;
+    margin: 0 auto;
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .page-shell {
+    padding: 16px 16px 32px;
+  }
+  .stage-viewport {
+    height: 380px;
+  }
+  .species-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hats-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .hat-bundle-toggle {
+    opacity: 1;
+  }
+  .hat-tile::after {
+    display: none;
+  }
+}

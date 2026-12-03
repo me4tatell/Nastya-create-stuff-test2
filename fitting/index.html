@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Примерочная — Собери свой набор</title>
+  <link rel="stylesheet" href="./styles.css?v=9" />
+<link rel="stylesheet" href="./theme.css"></head>
+<body>
+  <!-- Невидимый справочник SVG-паттернов и карандашного фильтра -->
+  <svg width="0" height="0" style="position:absolute; width:0; height:0; overflow:hidden;" aria-hidden="true">
+    <defs>
+      <!-- Легкая живая зернистость карандашного штриха для фиолетовой обводки активной карточки -->
+      <filter id="pencilStrokeFilter" x="-6%" y="-6%" width="112%" height="112%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.15" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+
+      <!-- Мягкое размытие перехода верхушки цилиндра в его стенку (без резкой границы) -->
+      <filter id="pedestalTopSoftBlur" x="-15%" y="-35%" width="130%" height="170%">
+        <feGaussianBlur stdDeviation="6.5" />
+      </filter>
+
+      <!-- Равномерный шахматный паттерн без пустот (160x80, шаг сетки 40x40 со сдвигом полшага) и приглушенным тоном -->
+      <pattern id="glupikiCartPattern" width="160" height="80" patternUnits="userSpaceOnUse" patternTransform="rotate(-5)">
+        <!-- РЯД 1 (центры y=20, x = 20, 60, 100, 140) -->
+        <!-- (20, 20) Собакен в шапочке -->
+        <g transform="translate(5, 5)" stroke="rgba(248,240,255,0.15)" stroke-width="1.4" fill="rgba(248,240,255,0.025)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7,14 C7,7 23,7 23,14 L24,25 C24,28 6,28 6,25 Z"/>
+          <path d="M7,11 C3,12 2,18 5,20" fill="none"/>
+          <path d="M23,11 C27,12 28,18 25,20" fill="none"/>
+          <circle cx="12" cy="17" r="1" fill="rgba(248,240,255,0.18)" stroke="none"/>
+          <circle cx="18" cy="17" r="1" fill="rgba(248,240,255,0.18)" stroke="none"/>
+          <ellipse cx="15" cy="6.5" rx="5" ry="3.5"/>
+        </g>
+
+        <!-- (60, 20) Дорожный конус + звездочка -->
+        <g transform="translate(50, 8)" stroke="rgba(248,240,255,0.145)" stroke-width="1.4" fill="rgba(248,240,255,0.025)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10,3 L16.5,20 L3.5,20 Z"/>
+          <line x1="6.2" y1="12.8" x2="13.8" y2="12.8"/>
+          <line x1="1.5" y1="20.5" x2="18.5" y2="20.5"/>
+        </g>
+
+        <!-- (100, 20) Осьминожек -->
+        <g transform="translate(86, 8)" stroke="rgba(248,240,255,0.15)" stroke-width="1.4" fill="rgba(248,240,255,0.025)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6,13 C6,4 22,4 22,13 C24,16 26,18 24,20 C22,22 19,19 18,20 C17,22 11,22 10,20 C9,19 6,22 4,20 C2,18 4,16 6,13 Z"/>
+          <circle cx="11.5" cy="12" r="1" fill="rgba(248,240,255,0.18)" stroke="none"/>
+          <circle cx="16.5" cy="12" r="1" fill="rgba(248,240,255,0.18)" stroke="none"/>
+        </g>
+
+        <!-- (140, 20) Помидорка + кепка -->
+        <g transform="translate(129, 9)" stroke="rgba(248,240,255,0.145)" stroke-width="1.4" fill="rgba(248,240,255,0.025)" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="11" cy="13" rx="9" ry="7.5"/>
+          <path d="M7,7 L11,4.5 L15,7 M11,4.5 L11,8.5" fill="none"/>
+        </g>
+
+        <!-- РЯД 2 СО СДВИГОМ НА ПОЛШАГА (центры y=60, x = 0/160, 40, 80, 120 — без единой дыры на стыках!) -->
+        <!-- (0, 60) и дубль на шве (160, 60): Новогодний колпачок -->
+        <g transform="translate(-10, 47)" stroke="rgba(248,240,255,0.145)" stroke-width="1.4" fill="rgba(248,240,255,0.025)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4,18 C6,9 11,5 17,6 C15,11 15,14 18,18 Z"/>
+          <rect x="3" y="18" width="16" height="3.6" rx="1.5"/>
+          <circle cx="18.5" cy="6" r="2.2"/>
+        </g>
+        <g transform="translate(150, 47)" stroke="rgba(248,240,255,0.145)" stroke-width="1.4" fill="rgba(248,240,255,0.025)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4,18 C6,9 11,5 17,6 C15,11 15,14 18,18 Z"/>
+          <rect x="3" y="18" width="16" height="3.6" rx="1.5"/>
+          <circle cx="18.5" cy="6" r="2.2"/>
+        </g>
+
+        <!-- (40, 60) Котик -->
+        <g transform="translate(26, 45)" stroke="rgba(248,240,255,0.15)" stroke-width="1.4" fill="rgba(248,240,255,0.025)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6,11 L7,4 L12,8 L16,8 L21,4 L22,11 L23,24 C23,27 5,27 5,24 Z"/>
+          <circle cx="11" cy="15" r="1" fill="rgba(248,240,255,0.18)" stroke="none"/>
+          <circle cx="17" cy="15" r="1" fill="rgba(248,240,255,0.18)" stroke="none"/>
+        </g>
+
+        <!-- (80, 60) Топпер сердечко + кепочка -->
+        <g transform="translate(65, 47)" stroke="rgba(248,240,255,0.145)" stroke-width="1.4" fill="rgba(248,240,255,0.025)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9,13 C9,13 2.5,9 2.5,5.2 C2.5,2.8 5.8,2 9,5.2 C12.2,2 15.5,2.8 15.5,5.2 C15.5,9 9,13 9,13 Z"/>
+          <line x1="9" y1="13" x2="9" y2="21"/>
+          <path d="M20,18 C20,12 30,12 30,18 Z"/>
+          <line x1="19" y1="18" x2="34" y2="18" fill="none"/>
+        </g>
+
+        <!-- (120, 60) Китик -->
+        <g transform="translate(105, 48)" stroke="rgba(248,240,255,0.15)" stroke-width="1.4" fill="rgba(248,240,255,0.025)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3,15 C3,6 19,6 21,14 C24,14 27,11 28,9 C28,14 26,18 22,19 C18,20 5,20 3,15 Z"/>
+          <circle cx="9.5" cy="13.5" r="1" fill="rgba(248,240,255,0.18)" stroke="none"/>
+        </g>
+
+        <!-- Деликатные мелкие карандашные акценты между рядами для полной плотности -->
+        <circle cx="40" cy="38" r="1.3" fill="rgba(248,240,255,0.13)"/>
+        <circle cx="120" cy="38" r="1.3" fill="rgba(248,240,255,0.13)"/>
+        <circle cx="80" cy="39" r="1.3" fill="rgba(248,240,255,0.13)"/>
+        <circle cx="158" cy="38" r="1.3" fill="rgba(248,240,255,0.13)"/>
+      </pattern>
+    </defs>
+  </svg>
+
+  <!-- Декоративный фон с тонкими карандашными дудлами как на мокапе -->
+  <div class="doodle-bg" id="doodleBg" aria-hidden="true"></div>
+
+  <div class="page-shell">
+    <!-- Шапка блока (без кнопки корзины — она в общей шапке сайта) -->
+    <header class="fitting-header">
+      <div class="header-titles">
+        <h1 class="main-title">ПРИМЕРОЧНАЯ</h1>
+        <p class="subtitle">Собери свой набор: выбери глюпика, его цвет и шапочку</p>
+      </div>
+    </header>
+
+    <!-- Двухколоночная сетка -->
+    <main class="fitting-grid">
+      <!-- ЛЕВАЯ КОЛОНКА: Чистая сцена-холст с единым скруглением углов -->
+      <section class="stage-column" aria-label="Сцена примерки">
+        <div class="stage-frame" id="stageFrame">
+          <div class="stage-viewport" id="stageViewport">
+            <!-- Светло-персиковый пастельный студийный фон -->
+            <div class="studio-backdrop" aria-hidden="true"></div>
+
+            <!-- Верхние стрелки: листание шапочек -->
+            <div class="stage-nav stage-nav--hat" aria-label="Листать шапочки">
+              <button type="button" class="stage-chevron" id="prevHatBtn" aria-label="Предыдущая шапочка" title="Предыдущая шапочка">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <button type="button" class="stage-chevron" id="nextHatBtn" aria-label="Следующая шапочка" title="Следующая шапочка">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            </div>
+
+            <!-- Нижние стрелки: листание цветов текущего глюпика -->
+            <div class="stage-nav stage-nav--glupik" aria-label="Листать цвета глюпика">
+              <button type="button" class="stage-chevron" id="prevGlupikBtn" aria-label="Предыдущий цвет" title="Предыдущий цвет">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <button type="button" class="stage-chevron" id="nextGlupikBtn" aria-label="Следующий цвет" title="Следующий цвет">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            </div>
+
+            <!-- Скругленный цилиндрический подиум под персонажем без резкой грани между верхом и стенкой -->
+            <div class="stage-pedestal" id="stagePedestal" aria-hidden="true">
+              <svg class="pedestal-svg" viewBox="0 0 320 134" preserveAspectRatio="none">
+                <defs>
+                  <clipPath id="pedestalBodyClip">
+                    <!-- Мягко скругленные плечики цилиндра по линиям со скриншота -->
+                    <path d="M 0,134 L 0,50 C 0,15 44,3 160,3 C 276,3 320,15 320,50 L 320,134 Z" />
+                  </clipPath>
+                  <linearGradient id="pedestalWallGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#dec39e" />
+                    <stop offset="28%" stop-color="#ead2b2" />
+                    <stop offset="52%" stop-color="#eed8ba" />
+                    <stop offset="80%" stop-color="#e5cba7" />
+                    <stop offset="100%" stop-color="#dabf9a" />
+                  </linearGradient>
+                  <linearGradient id="pedestalVerticalBlend" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fff2d9" />
+                    <stop offset="30%" stop-color="#fae9cb" />
+                    <stop offset="48%" stop-color="#ead1b0" stop-opacity="0.65" />
+                    <stop offset="100%" stop-color="#e4caa6" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <g clip-path="url(#pedestalBodyClip)">
+                  <rect x="0" y="0" width="320" height="134" fill="url(#pedestalWallGrad)" />
+                  <rect x="0" y="0" width="320" height="86" fill="url(#pedestalVerticalBlend)" />
+                  <!-- Мягко растушеванная светлая площадка сверху, чтобы не было жесткого шва -->
+                  <ellipse cx="160" cy="27" rx="148" ry="23" fill="#fff3dc" filter="url(#pedestalTopSoftBlur)" />
+                </g>
+              </svg>
+
+              <div class="pedestal-top" id="pedestalTop">
+                <!-- 1. Многослойная теплая тень строго на плоскости цилиндра -->
+                <div class="ground-shadow-group" id="groundShadowGroup">
+                  <div class="shadow-ambient"></div>
+                  <div class="shadow-penumbra"></div>
+                  <div class="shadow-contact"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Сцена рендера композиции (двухбуферные Retina Canvas + живое дыхание) -->
+            <div class="actor-rig" id="actorRig">
+              <div class="actor-idle-breathe" id="actorIdleBreathe">
+                <!-- 2. Двухбуферный слой глюпика -->
+                <div class="glupik-stage-layer" id="glupikStageLayer">
+                  <div class="glupik-slot is-current" id="glupikSlotA">
+                    <canvas class="glupik-canvas" width="840" height="840"></canvas>
+                    <canvas class="head-shadow-canvas" width="840" height="840"></canvas>
+                  </div>
+                  <div class="glupik-slot" id="glupikSlotB">
+                    <canvas class="glupik-canvas" width="840" height="840"></canvas>
+                    <canvas class="head-shadow-canvas" width="840" height="840"></canvas>
+                  </div>
+                </div>
+
+                <!-- 3. Двухбуферный слой шапочки -->
+                <div class="hat-stage-layer" id="hatStageLayer">
+                  <div class="hat-slot is-current" id="hatSlotA">
+                    <canvas class="hat-canvas" width="460" height="460"></canvas>
+                  </div>
+                  <div class="hat-slot" id="hatSlotB">
+                    <canvas class="hat-canvas" width="460" height="460"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Оверлей рисованного мультяшного вихря-торнадо (SVG-спрайты для смены героя и шапочек) -->
+            <div class="whirlwind-fx-layer" id="whirlwindFxLayer" aria-hidden="true">
+              <!-- Большой вихрь-торнадо вокруг персонажа -->
+              <div class="whirl-sprite whirl-sprite--glupik" id="glupikWhirlFx">
+                <svg viewBox="0 0 320 250" fill="none">
+                  <!-- Клубы воздушных облачков по бокам торнадо -->
+                  <g class="vortex-puff puff-left">
+                    <path d="M 38,108 C 22,106 16,92 27,82 C 25,68 42,62 52,72 C 62,66 74,76 68,89 C 76,98 66,112 52,109 Z" fill="#fffaf3" stroke="#594132" stroke-width="1.8" />
+                    <path d="M 52,178 C 38,178 32,165 42,157 C 42,146 56,143 64,151 C 74,150 79,163 70,171 C 67,178 59,180 52,178 Z" fill="#fffaf3" stroke="#6a4995" stroke-width="1.7" />
+                  </g>
+                  <g class="vortex-puff puff-right">
+                    <path d="M 278,124 C 294,122 302,108 290,97 C 293,83 276,77 266,87 C 255,81 244,92 250,105 C 243,115 254,128 268,125 Z" fill="#fffaf3" stroke="#6a4995" stroke-width="1.8" />
+                    <path d="M 256,184 C 270,184 276,171 266,163 C 266,152 252,149 244,157 C 235,156 230,169 239,177 Z" fill="#fffaf3" stroke="#594132" stroke-width="1.7" />
+                  </g>
+
+                  <!-- Четыре яруса стремительных колец торнадо -->
+                  <g class="vortex-band band-1">
+                    <path class="vortex-ribbon-bg" d="M 32,68 C 76,38 244,38 288,68 C 304,80 246,100 156,98 C 72,96 18,82 44,68" stroke="#fffaf2" stroke-width="10" stroke-linecap="round" />
+                    <path class="vortex-ribbon-line" d="M 32,68 C 76,38 244,38 288,68 C 304,80 246,100 156,98 C 72,96 18,82 44,68" stroke="#6a4995" stroke-width="3.4" stroke-linecap="round" />
+                  </g>
+
+                  <g class="vortex-band band-2">
+                    <path class="vortex-ribbon-bg" d="M 20,114 C 68,86 252,86 300,114 C 314,126 250,146 158,144 C 70,142 12,126 38,112" stroke="#fffaf2" stroke-width="11" stroke-linecap="round" />
+                    <path class="vortex-ribbon-line" d="M 20,114 C 68,86 252,86 300,114 C 314,126 250,146 158,144 C 70,142 12,126 38,112" stroke="#4f3829" stroke-width="3.2" stroke-linecap="round" />
+                  </g>
+
+                  <g class="vortex-band band-3">
+                    <path class="vortex-ribbon-bg" d="M 42,158 C 84,136 236,136 278,158 C 292,168 236,184 160,183 C 88,182 34,168 56,157" stroke="#fffaf2" stroke-width="9.5" stroke-linecap="round" />
+                    <path class="vortex-ribbon-line" d="M 42,158 C 84,136 236,136 278,158 C 292,168 236,184 160,183 C 88,182 34,168 56,157" stroke="#6a4995" stroke-width="3.2" stroke-linecap="round" />
+                  </g>
+
+                  <g class="vortex-band band-4">
+                    <path class="vortex-ribbon-bg" d="M 74,198 C 108,184 212,184 246,198 C 256,204 214,216 160,215 C 108,214 68,205 84,197" stroke="#fffaf2" stroke-width="8" stroke-linecap="round" />
+                    <path class="vortex-ribbon-line" d="M 74,198 C 108,184 212,184 246,198 C 256,204 214,216 160,215" stroke="#4f3829" stroke-width="2.8" stroke-linecap="round" />
+                  </g>
+
+                  <!-- Завитки ветра и звездочки -->
+                  <path class="vortex-star star-1" d="M 52,36 L 56,47 L 67,51 L 56,55 L 52,66 L 48,55 L 37,51 L 48,47 Z" fill="#6a4995" />
+                  <path class="vortex-star star-2" d="M 272,44 L 275.5,53 L 284.5,56.5 L 275.5,60 L 272,69 L 268.5,60 L 259.5,56.5 L 268.5,53 Z" fill="#fffaf2" stroke="#4f3829" stroke-width="1.6" />
+                  <path class="vortex-star star-3" d="M 284,152 L 287,160 L 295,163 L 287,166 L 284,174 L 281,166 L 273,163 L 281,160 Z" fill="#6a4995" />
+                </svg>
+              </div>
+
+              <!-- Магические жёлтые векторные искры во все стороны для смены шапочки -->
+              <div class="magic-hat-fx" id="hatMagicFx">
+                <svg viewBox="0 0 240 190" fill="none">
+                  <!-- Мягкое золотое сияние-кольцо из центра (120, 95) -->
+                  <circle class="magic-glow-ring" cx="120" cy="95" r="28" stroke="#ffd23f" stroke-width="3" stroke-dasharray="18 12" />
+
+                  <!-- Веер золотистых магических лучей в разные стороны -->
+                  <g class="magic-rays-group" stroke-linecap="round">
+                    <line class="magic-ray" x1="120" y1="68" x2="120" y2="34" stroke="#ffbe1e" stroke-width="3.2" />
+                    <line class="magic-ray" x1="144" y1="74" x2="176" y2="46" stroke="#ffd84d" stroke-width="3" />
+                    <line class="magic-ray" x1="154" y1="95" x2="196" y2="92" stroke="#ffbe1e" stroke-width="3.2" />
+                    <line class="magic-ray" x1="143" y1="115" x2="174" y2="140" stroke="#ffd84d" stroke-width="2.8" />
+                    <line class="magic-ray" x1="96" y1="74" x2="64" y2="46" stroke="#ffd84d" stroke-width="3" />
+                    <line class="magic-ray" x1="86" y1="95" x2="44" y2="92" stroke="#ffbe1e" stroke-width="3.2" />
+                    <line class="magic-ray" x1="97" y1="115" x2="66" y2="140" stroke="#ffd84d" stroke-width="2.8" />
+                    <line class="magic-ray" x1="120" y1="120" x2="120" y2="150" stroke="#ffe47a" stroke-width="2.6" />
+                  </g>
+
+                  <!-- Крупные и мелкие векторные магические звёздочки-искры, разлетающиеся во все стороны -->
+                  <g class="magic-spark spark-1" style="--tx: -66px; --ty: -36px; --rot: -55deg;">
+                    <path d="M 120,80 L 124,91 L 135,95 L 124,99 L 120,110 L 116,99 L 105,95 L 116,91 Z" fill="#ffd43b" stroke="#c97d09" stroke-width="1.2" />
+                  </g>
+                  <g class="magic-spark spark-2" style="--tx: 68px; --ty: -34px; --rot: 62deg;">
+                    <path d="M 120,81 L 123.8,91.2 L 134,95 L 123.8,98.8 L 120,109 L 116.2,98.8 L 106,95 L 116.2,91.2 Z" fill="#ffe066" stroke="#c97d09" stroke-width="1.2" />
+                  </g>
+                  <g class="magic-spark spark-3" style="--tx: 0px; --ty: -62px; --rot: 40deg;">
+                    <path d="M 120,82 L 123.2,91.8 L 133,95 L 123.2,98.2 L 120,108 L 116.8,98.2 L 107,95 L 116.8,91.8 Z" fill="#fff3b0" stroke="#d4880c" stroke-width="1.2" />
+                  </g>
+                  <g class="magic-spark spark-4" style="--tx: -82px; --ty: 8px; --rot: -70deg;">
+                    <path d="M 120,84 L 122.8,92.2 L 131,95 L 122.8,97.8 L 120,106 L 117.2,97.8 L 109,95 L 117.2,92.2 Z" fill="#ffc425" stroke="#c97d09" stroke-width="1.1" />
+                  </g>
+                  <g class="magic-spark spark-5" style="--tx: 82px; --ty: 10px; --rot: 75deg;">
+                    <path d="M 120,84 L 122.8,92.2 L 131,95 L 122.8,97.8 L 120,106 L 117.2,97.8 L 109,95 L 117.2,92.2 Z" fill="#ffc425" stroke="#c97d09" stroke-width="1.1" />
+                  </g>
+                  <g class="magic-spark spark-6" style="--tx: -54px; --ty: 44px; --rot: -45deg;">
+                    <path d="M 120,86 L 122.4,92.6 L 129,95 L 122.4,97.4 L 120,104 L 117.6,97.4 L 111,95 L 117.6,92.6 Z" fill="#ffe885" stroke="#d4880c" stroke-width="1.1" />
+                  </g>
+                  <g class="magic-spark spark-7" style="--tx: 56px; --ty: 42px; --rot: 48deg;">
+                    <path d="M 120,86 L 122.4,92.6 L 129,95 L 122.4,97.4 L 120,104 L 117.6,97.4 L 111,95 L 117.6,92.6 Z" fill="#ffd43b" stroke="#c97d09" stroke-width="1.1" />
+                  </g>
+                  <g class="magic-spark spark-8" style="--tx: -34px; --ty: -56px; --rot: 30deg;">
+                    <polygon points="120,89 125,95 120,101 115,95" fill="#fff6bf" stroke="#d4880c" stroke-width="1" />
+                  </g>
+                  <g class="magic-spark spark-9" style="--tx: 36px; --ty: -54px; --rot: -32deg;">
+                    <polygon points="120,89 125,95 120,101 115,95" fill="#ffca2c" stroke="#c97d09" stroke-width="1" />
+                  </g>
+                  <g class="magic-spark spark-10" style="--tx: -74px; --ty: -16px; --rot: 25deg;">
+                    <circle cx="120" cy="95" r="3.6" fill="#ffd43b" stroke="#c97d09" stroke-width="1" />
+                  </g>
+                  <g class="magic-spark spark-11" style="--tx: 74px; --ty: -14px; --rot: -25deg;">
+                    <circle cx="120" cy="95" r="3.6" fill="#fff3b0" stroke="#d4880c" stroke-width="1" />
+                  </g>
+                </svg>
+              </div>
+
+              <!-- Спокойная полупрозрачная аура при касании самого персонажа -->
+              <div class="nudge-calm-fx" id="nudgeCalmFx">
+                <svg viewBox="0 0 220 140" fill="none">
+                  <ellipse cx="110" cy="70" rx="76" ry="38" stroke="#fffaf2" stroke-width="2.2" />
+                  <ellipse cx="110" cy="70" rx="54" ry="26" stroke="#6a4995" stroke-opacity="0.45" stroke-width="1.4" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Кнопка «Случайный образ» и подпись под блоком переодевалки -->
+        <div class="stage-footer">
+          <button type="button" class="sketch-btn btn-random" id="btnRandom" title="Собрать случайное сочетание">
+            <svg class="btn-icon" id="diceIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+              <circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"></circle>
+              <circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"></circle>
+              <circle cx="12" cy="12" r="1.3" fill="currentColor"></circle>
+              <circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"></circle>
+              <circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"></circle>
+            </svg>
+            <span>Случайный образ</span>
+          </button>
+
+          <p class="craft-disclaimer">
+            Примерочная показывает сочетание. Точную посадку шапочки на вашем глюпике покажу на фото перед оплатой.
+          </p>
+        </div>
+      </section>
+
+      <!-- ПРАВАЯ КОЛОНКА: Кнопки глюпиков выровнены строго по верхней границе переодевалки -->
+      <section class="controls-column" aria-label="Настройки набора">
+        <!-- ШАГ 1: Кто будет примерять? -->
+        <div class="control-block control-block--species">
+          <div class="block-header">
+            <span class="block-label">Кто будет примерять?</span>
+          </div>
+          <div class="species-grid" id="speciesGrid" role="radiogroup" aria-label="Кто будет примерять">
+            <!-- Создается один раз при старте -->
+          </div>
+        </div>
+
+        <!-- ШАГ 2: Цвет -->
+        <div class="control-block">
+          <div class="block-header">
+            <span class="block-label">Цвет</span>
+            <span class="block-current-value" id="selectedColorLabel">коричневый</span>
+          </div>
+          <div class="color-swatches" id="colorSwatches" role="radiogroup" aria-label="Цвет глюпика">
+            <!-- Плоские кружочки -->
+          </div>
+        </div>
+
+        <!-- ШАГ 3: Шапочка -->
+        <div class="control-block">
+          <div class="block-header">
+            <span class="block-label">Шапочка</span>
+            <span class="block-current-value" id="selectedHatLabel">Помидорка</span>
+          </div>
+
+          <div class="hats-grid" id="hatsGrid" aria-label="Выбор шапочки">
+            <!-- Создается один раз при старте -->
+          </div>
+
+          <div class="hat-pricing-note">
+            <p class="pricing-rule-text">Одна шапочка — <strong>400 ₽</strong>, каждые три — <strong>1 000 ₽</strong></p>
+            <p class="bundle-status-text" id="bundleStatus"></p>
+          </div>
+
+          <!-- Полоска выбранных шапочек при наборе > 1 -->
+          <div class="wardrobe-tray" id="wardrobeTray" hidden>
+            <div class="wardrobe-tray-header">
+              <span>Шапочки в наборе (<span id="wardrobeCount">0</span>) — нажми, чтобы примерить:</span>
+            </div>
+            <div class="wardrobe-chips" id="wardrobeChips"></div>
+          </div>
+        </div>
+
+        <!-- ИТОГ И ФИОЛЕТОВАЯ КНОПКА С ВЕКТОРНЫМ ПАТТЕРНОМ ГЛЮПИКОВ И ШАПОЧЕК -->
+        <div class="checkout-block">
+          <div class="price-row">
+            <div class="price-main-wrap">
+              <span class="price-current" id="priceCurrent">1 600 ₽</span>
+              <span class="price-old" id="priceOld" hidden>2 400 ₽</span>
+              <span class="discount-tag" id="discountPill" hidden>скидка 200 ₽</span>
+            </div>
+            <div class="price-breakdown" id="priceBreakdown">
+              Глюпик 1 200 ₽ + шапочка 400 ₽
+            </div>
+          </div>
+
+          <div class="cta-trigger">
+            <button type="button" class="btn-add-to-cart" id="btnAddToCart">
+              <!-- Слой 1 (снизу справа): персонаж, который плавно вылезает справа при наведении, и реплика «Курлык!» при нажатии -->
+              <span class="cta-peeker" aria-hidden="true">
+                <span class="cta-kurlyk" id="ctaKurlyk">Курлык!</span>
+                <span class="cta-peeker-inner">
+                  <svg class="cta-penguin-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148.06 123" focusable="false">
+                    <defs>
+                      <style>
+                        .cta-peng-1 { fill: #cda25f; }
+                        .cta-peng-2 { fill: #8e662f; }
+                        .cta-peng-3 { fill: #f9f6f2; }
+                        .cta-peng-4 { fill: #dddad7; }
+                        .cta-peng-5 { fill: #eabb68; }
+                        .cta-peng-6 { fill: #f9cfca; }
+                        .cta-peng-7 { fill: #171717; }
+                        .cta-peng-8 { fill: #e0b835; }
+                      </style>
+                    </defs>
+                    <path class="cta-peng-3" d="M45.58,112.52s-11.5-14.92-8.23-50.73c3.27-35.81,20.6-36.21,23.49-36.27,4.33-.1,10.16,1.33,10.53,6.62,.37,5.29,.91-7.81,11.14-7.11,14.54,.99,21.62,19.37,24.46,39.16,2.84,19.79-1.37,48.46-2.48,48.78-4.96,1.4-35.13,8.21-58.9-.44Z"/>
+                    <path class="cta-peng-4" d="M76.72,110.67c-12.66,.28-24.74-1.09-35.58-3.75,1.71,3.7,3.15,5.13,3.15,5.13,24.14,9.53,58.07,2.04,61.55,.39,.3-.14,2.66-2.73,3.17-6.2-10.22,3.1-21.42,4.2-32.3,4.44Z"/>
+                    <path class="cta-peng-8" d="M120.28,60.62c-7.26-24.86-25.68-48.81-50.69-48.26-25.13,.56-40.24,24.64-43.95,49.55-5.29,4.35-19.93,18.3-10.61,32.77,0,0,6.11-.49,11.99-3.43,3.14,10.51,9.47,17.28,18.56,21.27-2.5-4.66-9.14-20.07-6.65-48.59,3.05-34.86,19.46-35.39,22.2-35.28,8.67,.36,8.76,9.75,10.29,9.75,1.53,0,1.07-9.38,10.63-9.41,13.8-.04,20.09,18.08,22.81,37.35,2.38,16.86,.52,40.64-.63,46.66,9.31-3.5,15.53-9.49,18.1-19.11,5.29,2.52,9.96,3.42,9.96,3.42,10.85-14.74-6.88-32.14-12.01-36.69Z"/>
+                    <ellipse class="cta-peng-7" cx="58.22" cy="53.39" rx="2.13" ry="1.78" transform="translate(-9.7 93.73) rotate(-73.23)"/>
+                    <path class="cta-peng-5" d="M65.75,55.71c-.27-3.86,10.67-4.1,10.94-.24,0,0-2.47,3.92-5.2,3.98-2.74,.06-5.74-3.74-5.74-3.74Z"/>
+                    <path class="cta-peng-6" d="M81.46,58.22c-.16-1.67,6.58-3.18,6.9,.16s-6.58,3.18-6.9-.16Z"/>
+                    <path class="cta-peng-6" d="M53.47,59.59c-.19-3.34,6.73-2.8,6.92,.54,.1,1.67-6.73,2.8-6.92-.54"/>
+                    <path class="cta-peng-2" d="M33.1,86.7c-.05-.15-.3-.23-.4-.05-.52,1.01-1.31,1.87-2.23,2.59-.5,.39-1.03,.73-1.58,1.06-.27,.16-.54,.31-.82,.46-.12,.07-.26,.15-.39,.22,0,0,0,0,0,0-.06,.07-.16,.09-.23,.14-.05,.03-.11,.06-.17,.08,0,0,0,0,0,0-.02,.01-.04,.02-.06,.03-.04,.02-.09,.04-.13,.05-.04,.03-.07,.05-.11,.07,0,.01,0,.02,0,.04,0,0,0,0,0,0,.03,.62,.34,1.22,.56,1.8,.19,.51,.39,1.02,.66,1.51,0,0,0,0,0,0,0,.01,.02,.02,.02,.03,.02,.02,.02,.05,.02,.08,0,0,0,0,0,0,0,0,0,0,0,.01,.02,.03,.04,.06,.05,.1,0,.02,.01,.04,.02,.06,0,0,.02,0,.03,0,0,0,.02-.02,.02-.02,0,0,.02,0,.03-.01,.02-.01,.03-.03,.05-.05,.04-.04,.08-.08,.13-.11,.04-.03,.08-.06,.12-.08,.03-.03,.07-.06,.11-.09,.04-.02,.08-.05,.13-.08,2.19-2.1,3.71-4.75,4.33-7.63,.03-.12-.06-.2-.15-.23Z"/>
+                    <path class="cta-peng-2" d="M117.35,88.79c.05-.15,.26-.21,.33-.02,.4,1.05,1.02,1.96,1.76,2.75,.4,.42,.83,.81,1.27,1.17,.22,.18,.44,.35,.66,.52,.1,.07,.21,.17,.32,.25,0,0,0,0,0,0,.05,.08,.13,.1,.19,.16,.04,.04,.09,.07,.13,.09,0,0,0,0,0,0,.02,.01,.03,.03,.05,.04,.04,.02,.07,.04,.11,.06,.03,.03,.06,.05,.09,.08,0,.01,0,.02,0,.04,0,0,0,0,0,0-.04,.61-.31,1.2-.51,1.76-.18,.5-.35,.99-.59,1.46,0,0,0,0,0,0,0,0-.02,.02-.02,.03-.01,.02-.02,.05-.02,.07,0,0,0,0,0,0,0,0,0,0,0,.01-.02,.03-.03,.06-.05,.09,0,.02-.01,.04-.02,.06,0,0-.01,0-.02,0,0,0-.01-.02-.02-.02,0,0-.01-.01-.02-.02-.01-.02-.03-.03-.04-.05-.03-.05-.07-.08-.11-.12-.03-.03-.06-.06-.1-.09-.03-.04-.06-.07-.09-.1-.03-.03-.07-.06-.1-.09-1.74-2.25-2.91-5.02-3.34-7.93-.02-.12,.05-.19,.13-.21Z"/>
+                    <path class="cta-peng-2" d="M117.93,101.29c-1.86,1.52-4.03,2.73-6.28,3.8-1.08,.51-2.2,.99-3.34,1.42-1.04,.39-2.14,.72-3.3,.82-.28,2.53-.58,4.52-.84,5.69,7.89-2.68,13.41-7.08,16.17-13.92-.79,.74-1.56,1.5-2.41,2.19Z"/>
+                    <path class="cta-peng-1" d="M66.64,55.91c1.57,.42,2.81,1.64,4.49,1.77,.91,.07,1.76-.24,2.52-.63,.87-.44,1.66-.99,2.4-1.6,.54-.44-.32-1.17-.85-.73-.65,.53-1.36,1-2.12,1.4-.68,.35-1.45,.63-2.26,.47-1.42-.29-2.56-1.32-3.96-1.7-.71-.19-.93,.84-.23,1.03h0Z"/>
+                    <ellipse class="cta-peng-7" cx="85.43" cy="52.09" rx="2.13" ry="1.78" transform="translate(10.91 118.87) rotate(-73.23)"/>
+                  </svg>
+                </span>
+              </span>
+
+<span class="cta-peeker cta-peeker--small" aria-hidden="true"><span class="cta-peeker-inner"><svg class="cta-penguin-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148.06 123" focusable="false">
+                    
+                    <path class="cta-peng-3" d="M45.58,112.52s-11.5-14.92-8.23-50.73c3.27-35.81,20.6-36.21,23.49-36.27,4.33-.1,10.16,1.33,10.53,6.62,.37,5.29,.91-7.81,11.14-7.11,14.54,.99,21.62,19.37,24.46,39.16,2.84,19.79-1.37,48.46-2.48,48.78-4.96,1.4-35.13,8.21-58.9-.44Z"/>
+                    <path class="cta-peng-4" d="M76.72,110.67c-12.66,.28-24.74-1.09-35.58-3.75,1.71,3.7,3.15,5.13,3.15,5.13,24.14,9.53,58.07,2.04,61.55,.39,.3-.14,2.66-2.73,3.17-6.2-10.22,3.1-21.42,4.2-32.3,4.44Z"/>
+                    <path class="cta-peng-8" d="M120.28,60.62c-7.26-24.86-25.68-48.81-50.69-48.26-25.13,.56-40.24,24.64-43.95,49.55-5.29,4.35-19.93,18.3-10.61,32.77,0,0,6.11-.49,11.99-3.43,3.14,10.51,9.47,17.28,18.56,21.27-2.5-4.66-9.14-20.07-6.65-48.59,3.05-34.86,19.46-35.39,22.2-35.28,8.67,.36,8.76,9.75,10.29,9.75,1.53,0,1.07-9.38,10.63-9.41,13.8-.04,20.09,18.08,22.81,37.35,2.38,16.86,.52,40.64-.63,46.66,9.31-3.5,15.53-9.49,18.1-19.11,5.29,2.52,9.96,3.42,9.96,3.42,10.85-14.74-6.88-32.14-12.01-36.69Z"/>
+                    <ellipse class="cta-peng-7" cx="58.22" cy="53.39" rx="2.13" ry="1.78" transform="translate(-9.7 93.73) rotate(-73.23)"/>
+                    <path class="cta-peng-5" d="M65.75,55.71c-.27-3.86,10.67-4.1,10.94-.24,0,0-2.47,3.92-5.2,3.98-2.74,.06-5.74-3.74-5.74-3.74Z"/>
+                    <path class="cta-peng-6" d="M81.46,58.22c-.16-1.67,6.58-3.18,6.9,.16s-6.58,3.18-6.9-.16Z"/>
+                    <path class="cta-peng-6" d="M53.47,59.59c-.19-3.34,6.73-2.8,6.92,.54,.1,1.67-6.73,2.8-6.92-.54"/>
+                    <path class="cta-peng-2" d="M33.1,86.7c-.05-.15-.3-.23-.4-.05-.52,1.01-1.31,1.87-2.23,2.59-.5,.39-1.03,.73-1.58,1.06-.27,.16-.54,.31-.82,.46-.12,.07-.26,.15-.39,.22,0,0,0,0,0,0-.06,.07-.16,.09-.23,.14-.05,.03-.11,.06-.17,.08,0,0,0,0,0,0-.02,.01-.04,.02-.06,.03-.04,.02-.09,.04-.13,.05-.04,.03-.07,.05-.11,.07,0,.01,0,.02,0,.04,0,0,0,0,0,0,.03,.62,.34,1.22,.56,1.8,.19,.51,.39,1.02,.66,1.51,0,0,0,0,0,0,0,.01,.02,.02,.02,.03,.02,.02,.02,.05,.02,.08,0,0,0,0,0,0,0,0,0,0,0,.01,.02,.03,.04,.06,.05,.1,0,.02,.01,.04,.02,.06,0,0,.02,0,.03,0,0,0,.02-.02,.02-.02,0,0,.02,0,.03-.01,.02-.01,.03-.03,.05-.05,.04-.04,.08-.08,.13-.11,.04-.03,.08-.06,.12-.08,.03-.03,.07-.06,.11-.09,.04-.02,.08-.05,.13-.08,2.19-2.1,3.71-4.75,4.33-7.63,.03-.12-.06-.2-.15-.23Z"/>
+                    <path class="cta-peng-2" d="M117.35,88.79c.05-.15,.26-.21,.33-.02,.4,1.05,1.02,1.96,1.76,2.75,.4,.42,.83,.81,1.27,1.17,.22,.18,.44,.35,.66,.52,.1,.07,.21,.17,.32,.25,0,0,0,0,0,0,.05,.08,.13,.1,.19,.16,.04,.04,.09,.07,.13,.09,0,0,0,0,0,0,.02,.01,.03,.03,.05,.04,.04,.02,.07,.04,.11,.06,.03,.03,.06,.05,.09,.08,0,.01,0,.02,0,.04,0,0,0,0,0,0-.04,.61-.31,1.2-.51,1.76-.18,.5-.35,.99-.59,1.46,0,0,0,0,0,0,0,0-.02,.02-.02,.03-.01,.02-.02,.05-.02,.07,0,0,0,0,0,0,0,0,0,0,0,.01-.02,.03-.03,.06-.05,.09,0,.02-.01,.04-.02,.06,0,0-.01,0-.02,0,0,0-.01-.02-.02-.02,0,0-.01-.01-.02-.02-.01-.02-.03-.03-.04-.05-.03-.05-.07-.08-.11-.12-.03-.03-.06-.06-.1-.09-.03-.04-.06-.07-.09-.1-.03-.03-.07-.06-.1-.09-1.74-2.25-2.91-5.02-3.34-7.93-.02-.12,.05-.19,.13-.21Z"/>
+                    <path class="cta-peng-2" d="M117.93,101.29c-1.86,1.52-4.03,2.73-6.28,3.8-1.08,.51-2.2,.99-3.34,1.42-1.04,.39-2.14,.72-3.3,.82-.28,2.53-.58,4.52-.84,5.69,7.89-2.68,13.41-7.08,16.17-13.92-.79,.74-1.56,1.5-2.41,2.19Z"/>
+                    <path class="cta-peng-1" d="M66.64,55.91c1.57,.42,2.81,1.64,4.49,1.77,.91,.07,1.76-.24,2.52-.63,.87-.44,1.66-.99,2.4-1.6,.54-.44-.32-1.17-.85-.73-.65,.53-1.36,1-2.12,1.4-.68,.35-1.45,.63-2.26,.47-1.42-.29-2.56-1.32-3.96-1.7-.71-.19-.93,.84-.23,1.03h0Z"/>
+                    <ellipse class="cta-peng-7" cx="85.43" cy="52.09" rx="2.13" ry="1.78" transform="translate(10.91 118.87) rotate(-73.23)"/>
+                  </svg></span></span>
+              <!-- Слой 2 (передний фиолетовый «конверт» на всю длину): отклоняется при наведении -->
+              <span class="cta-sleeve">
+                <svg class="cta-pattern-svg" width="100%" height="100%" aria-hidden="true">
+                  <rect width="100%" height="100%" fill="url(#glupikiCartPattern)" />
+                </svg>
+
+                <span class="cta-text-wrap">
+                  <span class="btn-main-text">добавить в корзину</span>
+                  <span class="btn-sub-text" id="btnCartSubtext">собакена + шапочку «Помидорка»</span>
+                </span>
+              </span>
+            </button>
+          </div>
+        </div>
+<div id="fit-feedback" role="status" aria-live="polite"></div><div class="fit-secondary"><button type="button" class="sketch-btn" id="btnNewSet">Начать новый набор</button><button type="button" class="sketch-btn" id="btnViewCart">Посмотреть корзину</button></div></section></main>
+  </div>
+
+  <!-- Уведомления -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="./app.js?v=9"></script>
+</body>
+</html>

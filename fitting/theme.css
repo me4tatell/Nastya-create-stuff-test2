@@ -1,0 +1,53 @@
+
+@font-face{font-family:"Dela Gothic One";src:url("../assets/DelaGothicOne-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Golos Text";src:url("../assets/GolosText-Variable.ttf") format("truetype");font-weight:100 900;font-display:swap}
+:root{--bg-paper:#faf7ef;--bg-stage:#eee4f7;--bg-tile:#faf7ef;--bg-tile-active:#f4edf9;--ink:#30251f;--ink-soft:#665b51;--ink-muted:#756c61;--violet-main:#b28ce5;--violet-deep:#9b77cf;--violet-line:#9672be;--radius-ui:0px;--font-display:"Dela Gothic One",sans-serif;--font-body:"Golos Text",sans-serif}
+html,body{background:var(--bg-paper);min-height:0;overflow-x:hidden}
+.doodle-bg{display:none}
+.page-shell{max-width:none;padding:0 82px 24px 0}
+.fitting-header{margin-bottom:40px}
+.main-title{font-size:clamp(34px,4.2vw,60px);letter-spacing:-.04em;line-height:1.15;text-transform:none}
+.subtitle{font-size:18px;font-weight:400;margin-top:18px;line-height:1.6;max-width:640px}
+.fitting-grid{grid-template-columns:minmax(300px,.9fr) minmax(0,1.1fr);gap:42px}
+.stage-column{top:20px}
+.stage-frame{border-radius:0}
+.studio-backdrop{background:var(--bg-stage)}
+.stage-frame::after{border-radius:0;border-color:#30251f33;box-shadow:none}
+.stage-footer{margin-top:22px}
+.craft-disclaimer{font-size:14px;line-height:1.65;color:var(--ink-soft)}
+.block-label{font-size:18px;font-weight:600}
+.block-current-value{font-size:16px}
+.species-card,.hat-tile,.sketch-btn,.wardrobe-chip{border-radius:0}
+.species-card{background:var(--bg-paper);border-color:#30251f33}
+.species-card.is-active{background:#e8ddf5}
+.species-title{font-weight:550}
+.species-badge{border-radius:0;box-shadow:none;background:transparent}
+.sp-border,.sp-paint{display:block}.sp-border{border-radius:0}.sp-paint::after{background:#e2d2f3}
+.color-swatch{border-radius:0}
+.hat-tile{background:var(--bg-paper);border:1px solid #30251f30}
+.hat-tile.is-active{background:#eee4f7}
+.hat-bundle-toggle,.wardrobe-tray{display:none!important}
+.hat-pricing-note{margin-top:17px}
+.pricing-rule-text,.bundle-status-text{font-size:14px;line-height:1.6}
+.bundle-status-text:empty{display:none}
+.price-current{font:400 36px/1.2 var(--font-display);letter-spacing:-.05em}
+.price-breakdown{font-size:14px;font-weight:400}
+.cta-trigger{margin-top:22px}
+.cta-sleeve{border-radius:0;background:#b28ce5;border-color:#9975c8;box-shadow:0 6px 0 #9975c8;color:var(--ink)}
+:is(.btn-add-to-cart:hover,.cta-trigger:hover .btn-add-to-cart,.btn-add-to-cart:focus-visible,.btn-add-to-cart.is-speaking) .cta-sleeve{background:#c0a0eb}
+.cta-text-wrap{text-shadow:none;background:transparent;padding:0 5px}
+.btn-main-text{font-size:19px;font-weight:600}
+.btn-sub-text{font-size:14px;font-weight:400;color:var(--ink)}
+.cta-pattern-svg{opacity:.55}
+.cta-peeker--small{top:24px;right:-9px;width:74px;height:62px}
+:is(.btn-add-to-cart:hover,.cta-trigger:hover .btn-add-to-cart,.btn-add-to-cart:focus-visible,.btn-add-to-cart.is-speaking) .cta-peeker--small{transition-delay:190ms}
+.cta-peeker--small .cta-peng-8{fill:#e58b43}.cta-peeker--small .cta-peng-2{fill:#ad572c}.cta-peeker--small .cta-peng-1{fill:#c87536}
+.fit-secondary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
+.fit-secondary button{justify-content:center;min-height:48px;font-size:14px;padding:10px}
+#fit-feedback{min-height:26px;margin-top:12px;font-size:14px;line-height:1.6}
+@media(max-width:980px){.fitting-grid{grid-template-columns:1fr;gap:35px}.stage-column{max-width:520px;width:100%;margin:auto}.page-shell{padding-right:0}.controls-column{padding-right:74px}.fitting-header{margin-bottom:28px}.main-title{font-size:clamp(32px,6.2vw,54px)}}
+@media(max-width:600px){.page-shell{padding:0 0 20px}.subtitle{font-size:16px}.controls-column{padding-right:72px}.species-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.block-label{font-size:17px}.block-current-value{font-size:14px}.price-row{display:block}.price-breakdown{margin-top:10px}.btn-main-text{font-size:16px}.btn-sub-text{font-size:12px}.cta-sleeve{padding:12px}.fit-secondary{grid-template-columns:1fr}.stage-viewport{height:380px}}
+@media(prefers-reduced-motion:reduce){.cta-peeker,.cta-sleeve,.cta-peeker-inner{animation:none!important;transition:none!important}}
+
+html,body{overflow:hidden!important}.craft-disclaimer{font-weight:400}.block-current-value{font-weight:400}.swatch-btn,.swatch-btn::after{border-radius:0}
+@media(max-width:980px){.controls-column{padding-right:0}.checkout-block{padding-right:74px}}
