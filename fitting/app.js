@@ -1798,12 +1798,17 @@
   function applyParentStatus(){
     if(!parentStatus)return;
     const s=parentStatus;
-    els.priceCurrent.textContent=s.target&&!s.hasHat?'Глюпик уже в корзине':formatRub(s.price);
+    const awaitingHat=s.target&&!s.hasHat;
+    els.priceCurrent.textContent=awaitingHat?'Выбери шапочку':formatRub(s.price);
+    els.priceCurrent.classList.toggle('is-prompt',!!awaitingHat);
     els.priceOld.hidden=true;els.discountPill.hidden=true;
-    els.priceBreakdown.textContent=s.target?(s.hasHat?s.hatName:'Выберите шапочку для этого набора'):(s.hasHat?'Глюпик '+formatRub(s.glupPrice)+' + шапочка '+formatRub(s.hatPrice):'Глюпик '+formatRub(s.glupPrice)+' · без шапочки');
+    document.getElementById('purchaseTitle').textContent=s.target?'Добавить к набору '+s.target:'Твой набор';
+    document.getElementById('purchaseSelection').textContent=s.target?(s.hasHat?s.hatName+' · к глюпику «'+s.glupName+'»':s.glupName+' уже в корзине'):(s.glupName+(s.hasHat?' + '+s.hatName:' · без шапочки'));
+    els.priceBreakdown.textContent=s.target?(s.hasHat?'Только шапочка, без второго глюпика':'Глюпика повторно добавлять не нужно'):(s.hasHat?'Глюпик '+formatRub(s.glupPrice)+' + шапочка '+formatRub(s.hatPrice):'Глюпик '+formatRub(s.glupPrice)+' · без шапочки');
+    els.btnAddToCart.querySelector('.btn-main-text').textContent=s.target?'Добавить шапочку':'Добавить в корзину';
     els.btnCartSubtext.textContent=s.target?'эту шапочку к набору':s.hasHat?'глюпика + шапочку':'глюпика без шапочки';
     els.btnAddToCart.disabled=s.disabled;
-    els.bundleStatus.textContent=s.target?'Сейчас вы собираете набор '+s.target:'';
+    els.bundleStatus.textContent='';
     els.wardrobeTray.hidden=true;
   }
   function syncControlsUI(){

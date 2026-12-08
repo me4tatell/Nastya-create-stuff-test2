@@ -225,3 +225,12 @@ details p{max-width:920px;margin:20px 0 0;font-size:18px;line-height:1.7}
 body[data-route=about] #story{margin-top:0}
 
 .page-content>.notice{margin:0 0 25px}
+
+/* Alternate group backgrounds using the hero chip palette. */
+.cart-page .cart-layout>div>.bundle{background:var(--bundle-bg,var(--paper))}
+.cart-page .cart-layout>div>.bundle:nth-of-type(6n+1){--bundle-bg:#e1edf0}
+.cart-page .cart-layout>div>.bundle:nth-of-type(6n+2){--bundle-bg:#eadcf6}
+.cart-page .cart-layout>div>.bundle:nth-of-type(6n+3){--bundle-bg:#f6e2ce}
+.cart-page .cart-layout>div>.bundle:nth-of-type(6n+4){--bundle-bg:#e2edc8}
+.cart-page .cart-layout>div>.bundle:nth-of-type(6n+5){--bundle-bg:#f3dfe4}
+.cart-page .cart-layout>div>.bundle:nth-of-type(6n){--bundle-bg:#e5eecf}

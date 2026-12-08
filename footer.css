@@ -1,0 +1,51 @@
+/* A full-width footer with a scalloped edge and a one-shot entrance scene. */
+.site-footer{--footer-paper:#eadcf6;position:relative;max-width:none;display:block;margin:80px 0 0;padding:0;border:0;background:var(--footer-paper);font-size:16px;isolation:isolate}
+.footer-wave{position:absolute;left:0;top:-31px;width:100%;height:32px;display:block;overflow:visible}
+.footer-content{position:relative;max-width:1680px;margin:auto;padding:52px var(--gutter) 0;display:grid;grid-template-columns:1.15fr .7fr 1fr 1.2fr;gap:35px;align-items:start}
+.site-footer .footer-brand{display:inline-block;margin-bottom:20px}
+.site-footer .footer-brand img{width:93px;height:76px}
+.site-footer .footer-descriptor{max-width:310px;margin:0;font:400 clamp(22px,1.8vw,29px)/1.22 var(--display);letter-spacing:0}
+.site-footer .footer-section-title{margin:8px 0 20px;font:700 15px/1.3 var(--body);letter-spacing:0}
+.site-footer .footer-links{display:flex;flex-direction:column;align-items:flex-start;gap:13px}
+.site-footer .footer-links a{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.4;text-decoration:none}
+.site-footer .footer-links a>span{border-bottom:1px solid transparent;transition:border-color .2s}
+.site-footer .footer-links a:hover>span,.site-footer .footer-links a:focus-visible>span{border-bottom-color:currentColor}
+.footer-icon{width:23px;height:23px;flex-shrink:0;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.site-footer .footer-contact-note{font-size:13px;line-height:1.5;color:var(--muted);max-width:245px;margin:15px 0 0}
+.site-footer .footer-contact-detail{display:block;font-size:12px;color:#665b51}
+.footer-art{position:relative;min-width:0;height:285px;align-self:end;overflow:hidden;isolation:isolate}
+.footer-dog{display:block;position:absolute;bottom:0;height:auto;transform-origin:50% 100%;user-select:none;pointer-events:none}
+.footer-dog--large{width:69%;left:5%;z-index:1}
+.footer-dog--small{width:49%;right:0;z-index:2}
+.footer-grass{position:absolute;bottom:-2px;z-index:3;pointer-events:none;transform-origin:50% 100%;height:auto}
+.footer-grass--left{width:39%;left:-3%}
+.footer-grass--right{width:38%;right:-6%}
+.footer-end{position:absolute;bottom:0;left:0;width:1px;height:1px;pointer-events:none}
+.footer-motion-ready .footer-pop{opacity:0;transform:translateY(120%) scale(.8)}
+.site-footer.is-revealed .footer-pop{animation:footer-spring 850ms both;animation-delay:var(--enter-delay,0ms)}
+.footer-dog--large{--enter-delay:0ms}.footer-dog--small{--enter-delay:110ms}
+.footer-grass--left{--enter-delay:180ms}.footer-grass--right{--enter-delay:235ms}
+.site-footer.is-revealed .footer-icon{animation:footer-icon-pop 620ms both;animation-delay:var(--icon-delay,0ms)}
+.site-footer.is-revealed .footer-icon path,.site-footer.is-revealed .footer-icon polyline,.site-footer.is-revealed .footer-icon polygon{stroke-dasharray:120;animation:footer-icon-draw 900ms both;animation-delay:var(--icon-delay,0ms)}
+.site-footer .footer-links a:hover .footer-icon{transform:translateY(-2px) rotate(-7deg);transition:transform .25s}
+@keyframes footer-spring{0%{opacity:0;transform:translateY(120%) scale(.8)}18%{opacity:1}60%{opacity:1;transform:translateY(-16px) scale(.98,1.06)}78%{opacity:1;transform:translateY(5px) scale(1.02,.97)}90%{opacity:1;transform:translateY(-4px) scale(.995,1.01)}100%{opacity:1;transform:none}}
+@keyframes footer-icon-pop{0%{transform:translateY(8px) scale(.7)}60%{transform:translateY(-3px) scale(1.12)}100%{transform:none}}
+@keyframes footer-icon-draw{from{stroke-dashoffset:120}to{stroke-dashoffset:0}}
+@media(max-width:1150px){.footer-content{grid-template-columns:1.15fr .8fr 1fr;gap:30px}.footer-identity{grid-column:1}.footer-art{grid-column:3;height:245px;margin-top:-30px}.footer-contact{grid-column:3;grid-row:1}.footer-art{grid-row:2}.footer-identity{grid-row:1/3}.footer-navigation{grid-row:1/3}}
+@media(max-width:700px){.site-footer{margin-top:64px}.footer-content{padding-top:32px;grid-template-columns:1fr 1fr;gap:30px 20px}.footer-identity{grid-column:1/-1;grid-row:auto;display:grid;grid-template-columns:70px 1fr;gap:20px;align-items:center}.site-footer .footer-brand{grid-column:auto;margin:0}.site-footer .footer-brand img{width:70px;height:62px}.site-footer .footer-descriptor{font-size:23px;max-width:280px}.footer-navigation{grid-column:1;grid-row:auto}.footer-contact{grid-column:2;grid-row:auto}.site-footer .footer-section-title{margin:0 0 16px}.site-footer .footer-links a{font-size:14px;gap:7px}.footer-icon{width:21px;height:21px}.footer-art{grid-row:auto;grid-column:1/-1;height:auto;aspect-ratio:1.5;width:min(100%,360px);justify-self:center;margin-top:0}.site-footer .footer-contact-note{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.footer-motion-ready .footer-pop{opacity:1;transform:none}.site-footer.is-revealed .footer-pop,.site-footer.is-revealed .footer-icon,.site-footer.is-revealed .footer-icon path,.site-footer.is-revealed .footer-icon polyline,.site-footer.is-revealed .footer-icon polygon{animation:none;stroke-dasharray:none;transform:none}}
+/* Leave room for the spring overshoot; grass overlaps only the lower edge. */
+.footer-art{height:auto;aspect-ratio:1.25}
+.footer-dog--large{width:65%}
+.footer-grass--left{width:30%}
+.footer-grass--right{width:24%}
+@media(max-width:1150px){.footer-art{height:auto;aspect-ratio:1.25}}
+@media(max-width:700px){.footer-art{height:auto;aspect-ratio:1.25}}
+.site-footer .footer-descriptor{font:400 18px/1.5 var(--body);max-width:275px}
+@media(max-width:700px){.site-footer .footer-descriptor{font-size:16px;max-width:240px}}
+
+/* The scene ends at the page edge, with the paws cropped by the footer itself. */
+.footer-content{padding-bottom:0}
+.footer-dog--large{bottom:-22px}
+.footer-dog--small{bottom:-18px}
+.site-footer .footer-admin{position:absolute;top:3px;right:0;z-index:5;font:400 12px/1.5 var(--body);color:#756b5e;text-decoration:none;border-bottom:1px solid #756b5e66}

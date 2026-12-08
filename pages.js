@@ -84,4 +84,36 @@ menuButton.addEventListener('click',()=>setMenu(menuButton.getAttribute('aria-ex
 document.addEventListener('click',event=>{if(!event.target.closest('.site-header'))setMenu(false)});
 menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
 document.addEventListener('keydown',event=>{if(event.key==='Escape')setMenu(false)});
+window.addEventListener('message',event=>{
+ const frame=document.getElementById('hero-characters');
+ if(!frame||event.source!==frame.contentWindow||event.data?.type!=='hero:ready')return;
+ if(location.protocol!=='file:'&&event.origin!==location.origin)return;
+ const chips=[...document.querySelectorAll('.hero-chip')];
+ if(chips.some(chip=>chip.classList.contains('is-revealed')))return;
+ for(let i=chips.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[chips[i],chips[j]]=[chips[j],chips[i]];}
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ chips.forEach((chip,i)=>{
+  const text=chip.textContent;
+  const delay=reduced?0:Math.floor(i/2)*120+(i%2)*35;
+  chip.setAttribute('aria-label',text);
+  const letters=document.createElement('span');letters.className='chip-copy';letters.setAttribute('aria-hidden','true');
+  const reserve=document.createElement('span');reserve.className='chip-copy-reserve';reserve.textContent=text;
+  const typed=document.createElement('span');typed.className='chip-copy-text';
+  letters.append(reserve,typed);
+  const characters=Array.from(text);
+  if(reduced)typed.textContent=text;
+  else {
+   const started=performance.now()+delay;
+   const tick=()=>{
+    if(!chip.isConnected)return;
+    const elapsed=performance.now()-started;
+    typed.textContent=characters.slice(0,Math.max(0,Math.floor(elapsed/14)+1)).join('');
+    if(elapsed< characters.length*14)requestAnimationFrame(tick);
+    else typed.textContent=text;
+   };
+   requestAnimationFrame(tick);
+  }
+  chip.replaceChildren(letters);chip.style.transitionDelay=delay+'ms';chip.classList.add('is-revealed');
+ });
+});
 if(!window.__SHOP_TEST__)render();
