@@ -84,3 +84,4 @@
 .hero-chip{font-weight:700;transition-duration:.18s,.28s}
 
 .chip-copy{display:inline-grid;text-align:left}.chip-copy-reserve,.chip-copy-text{grid-area:1/1}.chip-copy-reserve{visibility:hidden}
+@media(max-width:800px){.hero-centered .hero-chip-3,.hero-centered .hero-chip-6{bottom:12%}}

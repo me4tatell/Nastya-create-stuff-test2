@@ -233,4 +233,5 @@ body[data-route=about] #story{margin-top:0}
 .cart-page .cart-layout>div>.bundle:nth-of-type(6n+3){--bundle-bg:#f6e2ce}
 .cart-page .cart-layout>div>.bundle:nth-of-type(6n+4){--bundle-bg:#e2edc8}
 .cart-page .cart-layout>div>.bundle:nth-of-type(6n+5){--bundle-bg:#f3dfe4}
-.cart-page .cart-layout>div>.bundle:nth-of-type(6n){--bundle-bg:#e5eecf}
+.cart-page .cart-layout>div>.bundle:nth-of-type(6n){--bundle-bg:#e5eecf}.home-sections .set-destinations .destination-green{background:#f6e2ce}
+.home-sections .set-destinations .destination-pink{background:#eadcf6}

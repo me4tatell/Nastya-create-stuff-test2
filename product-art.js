@@ -182,22 +182,38 @@
 
 function bounds(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>16){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}return{x:x0,y:y0,w:Math.max(1,x1-x0+1),h:Math.max(1,y1-y0+1)}}
 async function draw(canvas){
- const p=product(canvas.dataset.artProduct);if(!p)return;
+ const request=Symbol();canvas.__artRequest=request;
+ const p=product(canvas.dataset.artProduct),hatId=canvas.dataset.artHat;if(!p)return;
+ let bodyBox=null;
  const out=document.createElement('canvas');out.width=840;out.height=840;const ctx=out.getContext('2d');
  if(p.type==='g'){
   const v=window.GLUPIKI_DATA.species[p.sp].variants[p.co];
-  const body=await getGlupikProcessed(v);ctx.drawImage(body.shadedCanvas,0,0);
-  const hp=product(canvas.dataset.artHat);
+  const body=await getGlupikProcessed(v);ctx.drawImage(body.shadedCanvas,0,0);bodyBox=bounds(body.shadedCanvas);
+  const hp=product(hatId);
   if(hp){const h=window.GLUPIKI_DATA.hats.find(x=>x.id===hp.engineId);const hat=await getHatProcessed(h);
    const ratio=840/2500;ctx.drawImage(hat.shadedCanvas,(v.crown[0]-h.anchor[0]*h.scale)*ratio,(v.crown[1]-h.anchor[1]*h.scale)*ratio,h.size[0]*h.scale*ratio,h.size[1]*h.scale*ratio);}
  }else if(p.type==='h'){const h=window.GLUPIKI_DATA.hats.find(x=>x.id===p.engineId);const hat=await getHatProcessed(h);ctx.drawImage(hat.shadedCanvas,0,0,840,840);}
- if(!canvas.isConnected)return;
- const box=bounds(out),dest=canvas.getContext('2d'),scale=Math.min(canvas.width*.8/box.w,canvas.height*.8/box.h);
+ if(!canvas.isConnected||canvas.__artRequest!==request)return;
+ const box=bounds(out),dest=canvas.getContext('2d'),mobile=matchMedia('(max-width:800px)').matches;
+ let scale=Math.min(canvas.width*.8/box.w,canvas.height*.8/box.h);
+ if(canvas.closest('.catalog-page')){
+  if(p.type==='g'){
+   // Comparable apparent body size; broad species keep their broad silhouette.
+   const area=canvas.width*canvas.height*(mobile?.62:.29);
+   scale=Math.min(Math.sqrt(area/(bodyBox.w*bodyBox.h)),canvas.width*(mobile?.94:.8)/box.w,canvas.height*(mobile?.84:.8)/box.h);
+  }else if(p.type==='h'){
+   const fill=mobile?.55:.48;
+   scale=Math.min(canvas.width*fill/box.w,canvas.height*fill/box.h);
+  }
+ }
+
  dest.clearRect(0,0,canvas.width,canvas.height);dest.drawImage(out,box.x,box.y,box.w,box.h,(canvas.width-box.w*scale)/2,(canvas.height-box.h*scale)/2,box.w*scale,box.h*scale);
  canvas.classList.add('art-ready');
 }
 let observer;
-window.ProductArt={mount(scope=document){
+function update(canvas){return draw(canvas).catch(()=>{canvas.classList.add('art-failed')})}
+matchMedia('(max-width:800px)').addEventListener('change',()=>document.querySelectorAll('.catalog-page canvas.art-ready').forEach(update));
+window.ProductArt={update,mount(scope=document){
  if(observer)observer.disconnect();
  const canvases=[...scope.querySelectorAll('canvas[data-art-product]')];
  if(!('IntersectionObserver' in window)){canvases.forEach(c=>draw(c).catch(()=>c.classList.add('art-failed')));return}

@@ -12,7 +12,21 @@ function home(){
  hero=hero.replace('ваши маленькие<br>керамические друзья',esc(state.intro));
  const rest=legacyHome();return hero+'<div class="page-content home-sections">'+rest.slice(rest.indexOf('<section class="section individuality">'))+'</div>';
 }
-function colorButtons(sp,co,where){return '<div class="swatches" role="group" aria-label="Цвет глюпика">'+DATA.species[sp].variants.map((v,i)=>'<button class="swatch '+(i===co?'active':'')+'" style="--swatch:'+v.swatch+'" aria-label="'+esc(v.colorName)+'" title="'+esc(v.colorName)+'" aria-pressed="'+(i===co)+'" onclick="catalogColors['+sp+']='+i+';render()"></button>').join('')+'</div><p class="selected-color">'+esc(DATA.species[sp].variants[co].colorName)+'</p>'}
+function colorButtons(sp,co,where){return '<div class="swatches" role="group" aria-label="Цвет глюпика">'+DATA.species[sp].variants.map((v,i)=>'<button class="swatch '+(i===co?'active':'')+'" style="--swatch:'+v.swatch+'" aria-label="'+esc(v.colorName)+'" title="'+esc(v.colorName)+'" aria-pressed="'+(i===co)+'" onclick="setCatalogColor('+sp+','+i+',this)"></button>').join('')+'</div><p class="selected-color">'+esc(DATA.species[sp].variants[co].colorName)+'</p>'}
+function setCatalogColor(sp,co,button){
+ if(catalogColors[sp]===co)return;
+ catalogColors[sp]=co;
+ const card=button.closest('.card'),p=product('G'+(sp+1)+'-'+(co+1)),canvas=card.querySelector('canvas[data-art-product]');
+ card.querySelectorAll('.swatch').forEach((el,i)=>{el.classList.toggle('active',i===co);el.setAttribute('aria-pressed',String(i===co))});
+ card.querySelector('.selected-color').textContent=DATA.species[sp].variants[co].colorName;
+ card.querySelector('.card-price').textContent=money(p.price);
+ card.querySelector('.stock-state').textContent=available(p.id)?'В наличии':'Нет в наличии';
+ const add=card.querySelector('.actions button');add.disabled=!available(p.id);
+ add.setAttribute('onclick',"newBundle(['"+p.id+"']);render()");
+ card.querySelector('.actions button+button').setAttribute('onclick',"openFit('"+p.id+"','')");
+ canvas.dataset.artProduct=p.id;canvas.setAttribute('aria-label',p.name);
+ window.ProductArt.update(canvas);
+}
 function catalog(){
  const order=[4,3,0,5,2,1];
  let cards='';
