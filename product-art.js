@@ -196,7 +196,9 @@ async function draw(canvas){
  if(!canvas.isConnected||canvas.__artRequest!==request)return;
  const box=bounds(out),dest=canvas.getContext('2d'),mobile=matchMedia('(max-width:800px)').matches;
  let scale=Math.min(canvas.width*.8/box.w,canvas.height*.8/box.h);
- if(canvas.closest('.catalog-page')){
+ const homeSet=!!canvas.closest('.home-sections .ready-sets');
+ const originalScale=scale;
+ if(canvas.closest('.catalog-page')||homeSet){
   if(p.type==='g'){
    // Comparable apparent body size; broad species keep their broad silhouette.
    const area=canvas.width*canvas.height*(mobile?.62:.29);
@@ -206,13 +208,15 @@ async function draw(canvas){
    scale=Math.min(canvas.width*fill/box.w,canvas.height*fill/box.h);
   }
  }
+ // Keep the assembled hat and body together, with more air in home-page cards.
+ if(homeSet)scale=Math.min(scale,originalScale)*.85;
 
  dest.clearRect(0,0,canvas.width,canvas.height);dest.drawImage(out,box.x,box.y,box.w,box.h,(canvas.width-box.w*scale)/2,(canvas.height-box.h*scale)/2,box.w*scale,box.h*scale);
  canvas.classList.add('art-ready');
 }
 let observer;
 function update(canvas){return draw(canvas).catch(()=>{canvas.classList.add('art-failed')})}
-matchMedia('(max-width:800px)').addEventListener('change',()=>document.querySelectorAll('.catalog-page canvas.art-ready').forEach(update));
+matchMedia('(max-width:800px)').addEventListener('change',()=>document.querySelectorAll('.catalog-page canvas.art-ready,.home-sections .ready-sets canvas.art-ready').forEach(update));
 window.ProductArt={update,mount(scope=document){
  if(observer)observer.disconnect();
  const canvases=[...scope.querySelectorAll('canvas[data-art-product]')];
