@@ -1,0 +1,19 @@
+/* Native scrollbars styled from the supplied vector design. */
+@supports selector(::-webkit-scrollbar){
+ ::-webkit-scrollbar{width:16px;height:16px}
+ ::-webkit-scrollbar-track{background:#f2ece1}
+ ::-webkit-scrollbar-thumb{min-height:72px;min-width:72px;border:2px solid #f2ece1;border-radius:0;background:#dfedc5 url('./assets/scrollbar-bird.svg') center/12px 12px no-repeat;background-clip:padding-box;box-shadow:inset -1px -1px 0 #cfddaf}
+ ::-webkit-scrollbar-thumb:hover{background-color:#d6e6b7}
+ ::-webkit-scrollbar-thumb:active{background-color:#cfddaf}
+ ::-webkit-scrollbar-button{display:none;width:0;height:0}
+ ::-webkit-scrollbar-corner{background:#f2ece1}
+}
+/* Firefox uses its native shape with the same palette. */
+@supports not selector(::-webkit-scrollbar){
+ *{scrollbar-color:#cfddaf #f2ece1;scrollbar-width:thin}
+}
+@media(forced-colors:active){
+ *{scrollbar-color:auto}
+ ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:Canvas}
+ ::-webkit-scrollbar-thumb{background:ButtonText;border-color:Canvas;box-shadow:none}
+}
