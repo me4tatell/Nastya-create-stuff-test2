@@ -909,6 +909,21 @@
     fxTimers.set(spriteEl, timer);
   }
 
+  // Interrupted transitions must leave the selected sprite fully visible.
+  // Clear completion handlers too: an obsolete exit must not hide a reused slot.
+  function cancelSlotAnimations(slot) {
+    slot.getAnimations().forEach((animation) => {
+      animation.onfinish = null;
+      animation.cancel();
+    });
+  }
+
+  function settleVisibleSlot(slot) {
+    cancelSlotAnimations(slot);
+    slot.style.opacity = '1';
+    slot.style.transform = 'translate3d(0, 0, 0) rotateY(0deg) rotate(0deg) scale(1, 1)';
+  }
+
   let renderToken = 0;
 
   // Главная функция обновления сцены:
@@ -951,11 +966,11 @@
     if (mode === 'instant') {
       const gSlot = els.glupikSlots[activeGlupikSlotIdx];
       const gOther = els.glupikSlots[1 - activeGlupikSlotIdx];
-      gOther.getAnimations().forEach((a) => a.cancel());
+      cancelSlotAnimations(gOther);
       gOther.classList.remove('is-current');
       gOther.style.opacity = '0';
 
-      gSlot.getAnimations().forEach((a) => a.cancel());
+      settleVisibleSlot(gSlot);
       gSlot.style.setProperty('--glupik-size', `${layout.glupikSize.toFixed(1)}px`);
       gSlot.style.left = `${layout.glupikLeft.toFixed(1)}px`;
       gSlot.style.top = `${layout.glupikTop.toFixed(1)}px`;
@@ -973,11 +988,11 @@
 
       const hSlot = els.hatSlots[activeHatSlotIdx];
       const hOther = els.hatSlots[1 - activeHatSlotIdx];
-      hOther.getAnimations().forEach((a) => a.cancel());
+      cancelSlotAnimations(hOther);
       hOther.classList.remove('is-current');
       hOther.style.opacity = '0';
 
-      hSlot.getAnimations().forEach((a) => a.cancel());
+      settleVisibleSlot(hSlot);
       if (layout.hatBox && hData) {
         const hCtx = hSlot.querySelector('.hat-canvas').getContext('2d');
         hCtx.clearRect(0, 0, HAT_CANVAS_SIZE, HAT_CANVAS_SIZE);
@@ -1026,7 +1041,7 @@
       // Предыдущая шапочка магически растворяется во вспышке искр (без вращения торнадо)
       if (lastHatPos.visible) {
         prevHatSlot.classList.remove('is-current');
-        prevHatSlot.getAnimations().forEach((a) => a.cancel());
+        cancelSlotAnimations(prevHatSlot);
         const outAnim = prevHatSlot.animate(
           [
             { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 },
@@ -1051,7 +1066,7 @@
         nextHatSlot.style.top = `${layout.hatBox.top.toFixed(1)}px`;
         nextHatSlot.style.transformOrigin = `50% ${layout.hatBox.originY.toFixed(1)}%`;
         nextHatSlot.classList.add('is-current');
-        nextHatSlot.getAnimations().forEach((a) => a.cancel());
+        settleVisibleSlot(nextHatSlot);
 
         // Новая шапочка материализуется прямо из золотых искр с мягким упругим появлением
         const inAnim = nextHatSlot.animate(
@@ -1069,7 +1084,7 @@
         };
 
         // Глюпик мягко пружинит по вертикали (без вращения) при появлении шапочки
-        gSlot.getAnimations().forEach((a) => a.cancel());
+        settleVisibleSlot(gSlot);
         gSlot.animate(
           [
             { transform: 'translate3d(0, 0, 0) scale(1, 1)' },
@@ -1083,7 +1098,7 @@
         pulsePedestalAndShadow(0.35, 110);
         lastHatPos = { x: layout.hatBox.left, y: layout.hatBox.top, w: layout.hatBox.w, h: layout.hatBox.h, visible: true };
       } else {
-        gSlot.getAnimations().forEach((a) => a.cancel());
+        settleVisibleSlot(gSlot);
         gSlot.animate(
           [
             { transform: 'translate3d(0, 0, 0) scale(1, 1)' },
@@ -1118,8 +1133,8 @@
     nextGSlot.classList.add('is-current');
     prevGSlot.classList.remove('is-current');
 
-    prevGSlot.getAnimations().forEach((a) => a.cancel());
-    nextGSlot.getAnimations().forEach((a) => a.cancel());
+    cancelSlotAnimations(prevGSlot);
+    settleVisibleSlot(nextGSlot);
 
     // Старый герой стремительно закручивается вокруг своей вертикальной оси внутрь торнадо
     const gOut = prevGSlot.animate(
@@ -1172,7 +1187,7 @@
       hSlot.style.top = `${layout.hatBox.top.toFixed(1)}px`;
       hSlot.style.transformOrigin = `50% ${layout.hatBox.originY.toFixed(1)}%`;
       hSlot.classList.add('is-current');
-      hSlot.getAnimations().forEach((a) => a.cancel());
+      settleVisibleSlot(hSlot);
 
       const liftY = Math.min(dy, 0) - (isSpeciesChange ? 32 : 22);
 
@@ -1208,7 +1223,7 @@
     const bodyCenterY = lastGlupikPos.y + lastGlupikPos.size * 0.62;
     triggerStageFx(els.nudgeCalmFx, stageCenterX, bodyCenterY, 'is-rippling', 580, 1);
 
-    gSlot.getAnimations().forEach((a) => a.cancel());
+    settleVisibleSlot(gSlot);
     gSlot.animate(
       [
         { transform: 'translate3d(0, 0, 0) scale(1, 1)' },
@@ -1221,7 +1236,7 @@
     );
 
     if (lastHatPos.visible) {
-      hSlot.getAnimations().forEach((a) => a.cancel());
+      settleVisibleSlot(hSlot);
       hSlot.animate(
         [
           { transform: 'translate3d(0, 0, 0) scale(1, 1)' },
