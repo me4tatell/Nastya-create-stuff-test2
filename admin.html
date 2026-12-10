@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf7ef">
+  <title>Мастерская — админка Глюпиков</title>
+  <link rel="stylesheet" href="admin-demo.css">
+  <link rel="stylesheet" href="scrollbar.css">
+  <script defer src="data.js"></script>
+  <script defer src="admin-model.js"></script>
+  <script defer src="admin-demo.js"></script>
+  <script defer src="product-art.js"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">К содержимому</a>
+  <aside class="sidebar">
+    <a class="brand" href="index.html"><img src="assets/logo.png" alt="Настя делает штучки"><span>Мастерская<small>Управление каталогом</small></span></a>
+    <nav id="navigation" aria-label="Разделы админки"></nav>
+    <div class="sidebar-bottom"><a href="index.html" class="site-link">Открыть сайт <span>↗</span></a><p>Тестовая версия<br>без подключения к базе</p></div>
+  </aside>
+  <div class="shell">
+    <div class="demo-strip"><span class="demo-label">ДЕМО</span><span>Изменения сохраняются только в этом браузере. Каталог покупателей не меняется.</span><button type="button" id="reset-demo">Сбросить демо</button></div>
+    <main id="workspace" tabindex="-1"></main>
+  </div>
+  <div id="notification" role="status" aria-live="polite"></div>
+  <dialog id="confirm-dialog"><form method="dialog"><h2 id="confirm-title">Подтвердить действие</h2><p id="confirm-text"></p><div class="dialog-actions"><button value="cancel" class="button">Отмена</button><button value="confirm" class="button primary">Подтвердить</button></div></form></dialog>
+</body>
+</html>
