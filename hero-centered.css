@@ -48,7 +48,8 @@
 /* Side labels and characters share a bounded composition on wider screens.
    Phone positions above/below the figures are kept in the existing mobile rules. */
 @media(min-width:801px){
-.hero-centered{height:min(calc(100svh - 94px),1040px)}
+/* Keep the capped composition intact; put extra viewport space after the hero. */
+.hero-centered{height:min(calc(100svh - 94px),1040px);margin-bottom:max(64px,calc(100svh - 94px - 1040px + 64px))}
 .hero-centered .hero-name{font-size:clamp(86px,11.25vw,240px)}
 .hero-visual{--chip-rail:clamp(175px,16vw,280px)}
 #hero-characters{width:calc(100% - var(--chip-rail) - var(--chip-rail))}
