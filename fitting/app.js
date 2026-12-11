@@ -1881,6 +1881,20 @@
   sendToParent('fit:ready');reportHeight();
 
   // Инициализация
+  // Move the existing node, preserving the dice animation and its event handlers.
+  const stageActions=document.querySelector('.stage-footer');
+  const stageActionsHome=stageActions.parentNode;
+  const mobileFitting=window.matchMedia('(max-width:800px)');
+  function placeStageActions(){
+    if(mobileFitting.matches){
+      document.querySelector('.controls-column').insertBefore(stageActions,document.querySelector('.summary-card'));
+    }else if(stageActions.parentNode!==stageActionsHome){
+      stageActionsHome.append(stageActions);
+    }
+    reportHeight();
+  }
+  mobileFitting.addEventListener('change',placeStageActions);
+  placeStageActions();
   initDoodleBackground();
   initSpeciesGridOnce();
   initHatsGridOnce();

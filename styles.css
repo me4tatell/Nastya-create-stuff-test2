@@ -11,6 +11,7 @@ button{border:1px solid var(--ink);background:var(--paper);padding:13px 20px;min
 button:hover:not(:disabled){background:var(--sage);transform:translateY(-2px);box-shadow:0 3px 0 #30251f22}
 button.primary{background:var(--violet-fill);border-color:#9c79c9;color:var(--ink)}
 button.primary:hover:not(:disabled){background:#c2a4e9}
+.catalog-grid .actions button.primary:not(:hover),.ready-sets .actions button.primary:not(:hover){background:#bfe58b;border-color:#accd7b}
 button:disabled{opacity:.42;cursor:not-allowed}
 button.small,.small{min-height:40px;padding:8px 13px;font-size:14px}
 button.link{border:0;background:transparent;padding:4px;min-height:36px;font-size:14px;text-decoration:underline;text-underline-offset:4px;box-shadow:none}

@@ -45,6 +45,21 @@
 .decor-27{right:3%;top:5300px;width:40px;transform:rotate(15deg)}
 .decor-28{left:5%;top:5600px;width:34px;transform:rotate(60deg)}
 .decor-29{right:2%;top:5900px;width:28px;transform:rotate(40deg)}
+/* Side labels and characters share a bounded composition on wider screens.
+   Phone positions above/below the figures are kept in the existing mobile rules. */
+@media(min-width:801px){
+.hero-centered{height:min(calc(100svh - 94px),1040px)}
+.hero-centered .hero-name{font-size:clamp(86px,11.25vw,240px)}
+.hero-visual{--chip-rail:clamp(175px,16vw,280px)}
+#hero-characters{width:calc(100% - var(--chip-rail) - var(--chip-rail))}
+.hero-chip{font-size:clamp(14px,1.05vw,20px)}
+.hero-chip-1{left:0;top:calc(50% - 120px)}
+.hero-chip-2{left:0;top:calc(50% - 25px)}
+.hero-chip-3{left:0;top:calc(50% + 60px);bottom:auto}
+.hero-chip-4{right:0;top:calc(50% - 110px)}
+.hero-chip-5{right:0;top:calc(50% - 15px)}
+.hero-chip-6{right:0;top:calc(50% + 80px);bottom:auto}
+}
 @media(min-width:801px) and (max-height:850px){
 .hero-centered{padding-top:14px;padding-bottom:25px;gap:10px;min-height:535px}
 .hero-centered .hello{font-size:clamp(27px,2.3611vw,38px)}.hero-centered .hero-name{font-size:min(11.25vw,20vh)}
