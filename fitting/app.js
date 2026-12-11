@@ -1820,9 +1820,16 @@
     els.priceCurrent.textContent=awaitingHat?'Выбери шапочку':formatRub(s.price);
     els.priceCurrent.classList.toggle('is-prompt',!!awaitingHat);
     els.priceOld.hidden=true;els.discountPill.hidden=true;
-    document.getElementById('purchaseTitle').textContent=s.target?'Добавить к набору '+s.target:'Твой набор';
+    document.getElementById('purchaseTitle').textContent=s.target?'К набору '+s.target:'Твой набор';
     document.getElementById('purchaseSelection').textContent=s.target?(s.hasHat?s.hatName+' · к глюпику «'+s.glupName+'»':s.glupName+' уже в корзине'):(s.glupName+(s.hasHat?' + '+s.hatName:' · без шапочки'));
     els.priceBreakdown.textContent=s.target?(s.hasHat?'Только шапочка, без второго глюпика':'Глюпика повторно добавлять не нужно'):(s.hasHat?'Глюпик '+formatRub(s.glupPrice)+' + шапочка '+formatRub(s.hatPrice):'Глюпик '+formatRub(s.glupPrice)+' · без шапочки');
+    const context=document.getElementById('context');context.hidden=!s.target;context.textContent=s.target?(s.hasHat?'Фигурка уже в корзине. Сейчас добавится только шапочка.':'Фигурка уже в корзине. Выбери для неё шапочку.'):'';
+    document.getElementById('totalLabel').textContent=s.target?'За шапочку':'За набор';
+    const selection=document.getElementById('selection');selection.replaceChildren();
+    function item(label,name,price){const row=document.createElement('div');row.className='summary-row';const text=document.createElement('span');text.className='item-name';text.append(label+' · ');const strong=document.createElement('strong');strong.textContent=name;text.append(strong);const dots=document.createElement('span');dots.className='item-dots';dots.setAttribute('aria-hidden','true');const amount=document.createElement('span');amount.className='item-price';amount.textContent=price;row.append(text,dots,amount);selection.append(row)}
+    item('Глюпик',s.glupName.replace(' · ', ', '),s.target?'В корзине':formatRub(s.glupPrice));
+    if(s.hasHat)item('Шапочка',s.hatName.replace(/^Шапочка /,''),formatRub(s.hatPrice));else{const noHat=document.createElement('div');noHat.className='summary-row no-hat';noHat.textContent='Без шапочки';selection.append(noHat)}
+    document.querySelector('.explanation').textContent=s.hasHat?'Добавится ещё одна такая же фигурка с выбранной шапочкой.':'Добавится ещё одна такая же фигурка без шапочки.';
     els.btnAddToCart.querySelector('.btn-main-text').textContent=s.target?'Добавить шапочку':'Добавить в корзину';
     els.btnCartSubtext.textContent=s.target?'эту шапочку к набору':s.hasHat?'глюпика + шапочку':'глюпика без шапочки';
     els.btnAddToCart.disabled=s.disabled;
