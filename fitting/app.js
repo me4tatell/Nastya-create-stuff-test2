@@ -11,7 +11,7 @@
   const GLUPIK_CANVAS_SIZE = 840; // 2x Retina буфер для сцены (вместо тяжелых 2500x2500 в DOM)
   const HAT_CANVAS_SIZE = 460;
 
-  // Все 27 глюпиков с точными координатами макушки и основания (в системе 2500x2500)
+  // Все 26 глюпиков с точными координатами макушки и основания (в системе 2500x2500)
   const SPECIES = [
     {
       id: 'dog',
@@ -143,15 +143,6 @@
           crown: [1077, 869],
           base: [733, 1478, 1105, 1833],
           standCx: 1105,
-        },
-        {
-          id: 'peng-violet',
-          colorName: 'сиреневый',
-          swatch: '#9486A3',
-          file: 'IMG_20261125_225005636 copy.webp',
-          crown: [1134, 899],
-          base: [791, 1530, 1160, 1894],
-          standCx: 1160,
         },
         {
           id: 'peng-plum',
@@ -924,6 +915,17 @@
     slot.style.transform = 'translate3d(0, 0, 0) rotateY(0deg) rotate(0deg) scale(1, 1)';
   }
 
+
+  // UI controls track the visible hat and body; original scene geometry stays unchanged.
+  function positionStageNavigation(layout, variant) {
+    const hatNav = document.querySelector('.stage-nav--hat');
+    const bodyNav = document.querySelector('.stage-nav--glupik');
+    const height = els.stageViewport.clientHeight || 468;
+    const hatY = layout.hatBox ? layout.hatBox.top + layout.hatBox.h * .5 : layout.glupikTop + layout.glupikSize * variant.crown[1] / 2500 - 20;
+    if (hatNav) hatNav.style.top = Math.max(30, Math.min(height - 100, hatY)) + 'px';
+    if (bodyNav) bodyNav.style.top = Math.max(110, Math.min(height - 60, layout.glupikTop + layout.glupikSize * (variant.crown[1] + variant.base[3]) / 5000)) + 'px';
+  }
+
   let renderToken = 0;
 
   // Главная функция обновления сцены:
@@ -943,6 +945,7 @@
     if (myToken !== renderToken) return;
 
     const layout = computeLayout(sp, variant, hat);
+    positionStageNavigation(layout, variant);
 
     // Обновляем теплую тень на овальной поверхности цилиндра
     if (els.pedestalTop) {

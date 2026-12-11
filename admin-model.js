@@ -9,7 +9,7 @@
   data.hats.filter(h=>!h.isNone).forEach((h,i)=>items.push({id:`H${i+1}`,type:'h',name:'Шапочка '+h.name.toLowerCase(),engineId:h.id,file:h.file,price:400,stock:8,status:'published',description:'Сменная керамическая шапочка для глюпика.',displayScale:100,hatScale:h.scale*100,anchorX:h.anchor[0]/h.size[0]*100,anchorY:h.anchor[1]/h.size[1]*100}));
   items.push(...[{id:'P1',name:'Открытка с пингвином'},{id:'P2',name:'Открытка с собакой'}].map(p=>({...p,type:'p',price:100,stock:20,status:'draft',description:'Открытка 7 × 5 см. С обратной стороны без линовки.',file:'',displayScale:100})));
   [['G1-1','H1'],['G4-2','H4'],['G6-1','H6'],['G5-1','H3'],['G2-3','H7'],['G3-1','H10']].forEach(([body,hat],i)=>{const p=items.find(p=>p.id===body),h=items.find(p=>p.id===hat);items.push({id:`S${i+1}`,type:'set',name:p.name+' + '+h.name.toLowerCase().replace('шапочка ',''),body,hat,autoPrice:true,price:1600,status:'published',description:'Глюпик и шапочка. Держатель для фото, коробочка и письмо — в комплекте.',displayScale:100})});
-  return {version:1,items,activity:[]};
+  return {version:1,catalogRevision:2,items,activity:[]};
  }
  function price(item,items){if(item.type==='set'&&item.autoPrice)return [item.body,item.hat].reduce((sum,id)=>sum+(items.find(p=>p.id===id)?.price||0),0);return item.price}
  function stock(item,items){if(item.type!=='set')return item.stock;const parts=[item.body,item.hat].map(id=>items.find(p=>p.id===id));return parts.every(Boolean)?Math.min(...parts.map(p=>p.status==='archived'?0:p.stock)):0}
@@ -36,10 +36,20 @@
  function restore(raw,data){
   const fallback=seed(data);try{
    const saved=JSON.parse(raw);if(saved?.version!==1||!Array.isArray(saved.items)||!saved.items.length)return fallback;
+   if(saved.catalogRevision!==2){
+    const removed=new Set(saved.items.filter(p=>p.type==='g'&&p.sourceSp===1&&p.sourceCo===7).map(p=>p.id));
+    const remap=id=>removed.has(id)?'G2-7':id==='G2-9'?'G2-8':id;
+    saved.items=saved.items.filter(p=>!removed.has(p.id)).map(p=>{
+     const next={...p,id:remap(p.id)};
+     if(next.type==='g'&&next.sourceSp===1&&next.sourceCo===8)next.sourceCo=7;
+     if(next.type==='set')next.body=remap(next.body);
+     return next;
+    });
+   }
    if(new Set(saved.items.map(p=>p.id)).size!==saved.items.length)return fallback;
    if(saved.items.some(p=>typeof p.id!=='string'||validate(p,saved.items)))return fallback;
    for(const p of saved.items){if(p.type==='g'&&!data.species[p.sourceSp]?.variants[p.sourceCo])return fallback;if(p.type==='h'&&!data.hats.some(h=>h.id===p.engineId&&!h.isNone))return fallback}
-   return {version:1,items:saved.items,activity:Array.isArray(saved.activity)?saved.activity.filter(a=>typeof a.text==='string'&&Number.isFinite(a.time)).slice(0,20):[]};
+   return {version:1,catalogRevision:2,items:saved.items,activity:Array.isArray(saved.activity)?saved.activity.filter(a=>typeof a.text==='string'&&Number.isFinite(a.time)).slice(0,20):[]};
   }catch{return fallback}
  }
  root.AdminCatalog={key,types,seed,price,stock,validate,validFile,restore,copy};

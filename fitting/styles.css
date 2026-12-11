@@ -1504,22 +1504,43 @@ body {
   70% {
     transform: rotate(-3.5deg) translateY(-1px);
   }
-}
+}@media(hover:hover) and (pointer:fine){
 
 :is(.btn-add-to-cart:hover, .cta-trigger:hover .btn-add-to-cart, .btn-add-to-cart:focus-visible, .btn-add-to-cart.is-speaking) .cta-peeker {
   transform: translate3d(62px, -12px, 0) rotate(12deg) scale(1);
-}
+}}
+
+
+:is(.btn-add-to-cart:focus-visible, .btn-add-to-cart.is-speaking) .cta-peeker {
+  transform: translate3d(62px, -12px, 0) rotate(12deg) scale(1);
+}@media(hover:hover) and (pointer:fine){
 
 :is(.btn-add-to-cart:hover, .cta-trigger:hover .btn-add-to-cart, .btn-add-to-cart:focus-visible, .btn-add-to-cart.is-speaking) .cta-peeker-inner {
   animation: cta-penguin-bob 1500ms ease-in-out infinite;
-}
+}}
+
+
+:is(.btn-add-to-cart:focus-visible, .btn-add-to-cart.is-speaking) .cta-peeker-inner {
+  animation: cta-penguin-bob 1500ms ease-in-out infinite;
+}@media(hover:hover) and (pointer:fine){
 
 :is(.btn-add-to-cart:hover, .cta-trigger:hover .btn-add-to-cart, .btn-add-to-cart:focus-visible, .btn-add-to-cart.is-speaking) .cta-sleeve {
   transform: translateX(-22px) rotate(-1.6deg);
   background: linear-gradient(135deg, #835eb5 0%, #6b489b 56%, #5c3b89 100%);
-}
+}}
+
+
+:is(.btn-add-to-cart:focus-visible, .btn-add-to-cart.is-speaking) .cta-sleeve {
+  transform: translateX(-22px) rotate(-1.6deg);
+  background: linear-gradient(135deg, #835eb5 0%, #6b489b 56%, #5c3b89 100%);
+}@media(hover:hover) and (pointer:fine){
 
 :is(.btn-add-to-cart:hover, .cta-trigger:hover .btn-add-to-cart, .btn-add-to-cart:focus-visible, .btn-add-to-cart.is-speaking) .cta-pattern-svg rect {
+  transform: translate3d(8px, -3px, 0);
+}}
+
+
+:is(.btn-add-to-cart:focus-visible, .btn-add-to-cart.is-speaking) .cta-pattern-svg rect {
   transform: translate3d(8px, -3px, 0);
 }
 

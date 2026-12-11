@@ -117,19 +117,37 @@ main{position:relative;z-index:1}.site-header{background:var(--paper)}
  0%,100%{transform:rotate(0deg) translateY(0)}
  35%{transform:rotate(5.5deg) translateY(-3px)}
  70%{transform:rotate(-3.5deg) translateY(-1px)}
-}
+}@media(hover:hover) and (pointer:fine){
 .main-cta:is(:hover,:focus-visible) .cta-peeker{
  transform:translate3d(62px,-12px,0) rotate(12deg) scale(1);
-}
-.main-cta:is(:hover,:focus-visible) .cta-peeker--small{transition-delay:190ms}
+}}
+
+.main-cta:is(:focus-visible,:active) .cta-peeker{
+ transform:translate3d(62px,-12px,0) rotate(12deg) scale(1);
+}@media(hover:hover) and (pointer:fine){
+.main-cta:is(:hover,:focus-visible) .cta-peeker--small{transition-delay:190ms}}
+
+.main-cta:is(:focus-visible,:active) .cta-peeker--small{transition-delay:190ms}@media(hover:hover) and (pointer:fine){
 .main-cta:is(:hover,:focus-visible) .cta-peeker-inner{
  animation:cta-penguin-bob 1500ms ease-in-out infinite;
-}
-.main-cta:is(:hover,:focus-visible) .cta-peeker--small .cta-peeker-inner{animation-delay:190ms}
+}}
+
+.main-cta:is(:focus-visible,:active) .cta-peeker-inner{
+ animation:cta-penguin-bob 1500ms ease-in-out infinite;
+}@media(hover:hover) and (pointer:fine){
+.main-cta:is(:hover,:focus-visible) .cta-peeker--small .cta-peeker-inner{animation-delay:190ms}}
+
+.main-cta:is(:focus-visible,:active) .cta-peeker--small .cta-peeker-inner{animation-delay:190ms}@media(hover:hover) and (pointer:fine){
 .main-cta:is(:hover,:focus-visible) .cta-face{
  transform:translateX(-22px) rotate(-1.6deg);background:#c0a0eb;
-}
-.main-cta:is(:hover,:focus-visible) .button-spark{transform:rotate(135deg)}
+}}
+
+.main-cta:is(:focus-visible,:active) .cta-face{
+ transform:translateX(-22px) rotate(-1.6deg);background:#c0a0eb;
+}@media(hover:hover) and (pointer:fine){
+.main-cta:is(:hover,:focus-visible) .button-spark{transform:rotate(135deg)}}
+
+.main-cta:is(:focus-visible,:active) .button-spark{transform:rotate(135deg)}
 .main-cta:active .cta-face{
  transform:translateX(-18px) translateY(2px) rotate(-1deg);
  box-shadow:0 3px 0 #9975c8;transition-duration:120ms;

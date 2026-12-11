@@ -236,23 +236,6 @@ window.GLUPIKI_DATA = {
           "standCx": 1105
         },
         {
-          "id": "peng-violet",
-          "colorName": "сиреневый",
-          "swatch": "#9486A3",
-          "file": "IMG_20261125_225005636 copy.webp",
-          "crown": [
-            1134,
-            899
-          ],
-          "base": [
-            791,
-            1530,
-            1160,
-            1894
-          ],
-          "standCx": 1160
-        },
-        {
           "id": "peng-plum",
           "colorName": "ежевичный",
           "swatch": "#62566C",

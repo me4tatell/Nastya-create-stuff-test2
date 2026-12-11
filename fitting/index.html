@@ -113,6 +113,7 @@
     <main class="fitting-grid">
       <!-- ЛЕВАЯ КОЛОНКА: Чистая сцена-холст с единым скруглением углов -->
       <section class="stage-column" aria-label="Сцена примерки">
+        <p class="fitting-swipe-hint">Свайпай влево и вправо: сверху — шапочки, снизу — цвет.</p>
         <div class="stage-frame" id="stageFrame">
           <div class="stage-viewport" id="stageViewport">
             <!-- Светло-персиковый пастельный студийный фон -->
@@ -121,20 +122,20 @@
             <!-- Верхние стрелки: листание шапочек -->
             <div class="stage-nav stage-nav--hat" aria-label="Листать шапочки">
               <button type="button" class="stage-chevron" id="prevHatBtn" aria-label="Предыдущая шапочка" title="Предыдущая шапочка">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                <svg class="pencil-arrow" width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><path d="M26 7.5C22 12 16 15 12 20c4.5 4 9 8 14 12.5"/><path class="pencil-echo" d="M27.5 8.5 14 20.5 25 31"/></svg>
               </button>
               <button type="button" class="stage-chevron" id="nextHatBtn" aria-label="Следующая шапочка" title="Следующая шапочка">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                <svg class="pencil-arrow is-right" width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><path d="M26 7.5C22 12 16 15 12 20c4.5 4 9 8 14 12.5"/><path class="pencil-echo" d="M27.5 8.5 14 20.5 25 31"/></svg>
               </button>
             </div>
 
             <!-- Нижние стрелки: листание цветов текущего глюпика -->
             <div class="stage-nav stage-nav--glupik" aria-label="Листать цвета глюпика">
               <button type="button" class="stage-chevron" id="prevGlupikBtn" aria-label="Предыдущий цвет" title="Предыдущий цвет">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                <svg class="pencil-arrow" width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><path d="M26 7.5C22 12 16 15 12 20c4.5 4 9 8 14 12.5"/><path class="pencil-echo" d="M27.5 8.5 14 20.5 25 31"/></svg>
               </button>
               <button type="button" class="stage-chevron" id="nextGlupikBtn" aria-label="Следующий цвет" title="Следующий цвет">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                <svg class="pencil-arrow is-right" width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><path d="M26 7.5C22 12 16 15 12 20c4.5 4 9 8 14 12.5"/><path class="pencil-echo" d="M27.5 8.5 14 20.5 25 31"/></svg>
               </button>
             </div>
 
@@ -465,6 +466,6 @@
   <!-- Уведомления -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="./app.js?v=11"></script>
+  <script src="./app.js?v=12"></script>
 </body>
 </html>

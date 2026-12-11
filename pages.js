@@ -3,7 +3,7 @@ function missingPhoto(caption){return '<div class="photo-placeholder" role="img"
 function artHtml(p,hat='',mini=false){if(!p||p.type==='p')return missingPhoto(p?p.name:'Фотография');return '<div class="'+(mini?'mini-art':'product-art')+'"><canvas width="600" height="700" data-art-product="'+esc(p.id)+'" data-art-hat="'+esc(hat)+'" role="img" aria-label="'+esc(p.name+(hat?' + '+product(hat).name:''))+'">'+esc(p.name)+'</canvas></div>'}
 function miniArt(p){return artHtml(p,'',true)}
 function stub(p,caption){return p.id?artHtml(p):missingPhoto(caption||'Фотография')}
-function setCard(g,h){const p=product(g),q=product(h),ok=available(g)&&available(h);return '<article class="card set-card">'+artHtml(p,h)+'<div class="card-copy"><h3>'+esc(p.name)+'<span class="card-hat">+ '+esc(q.name)+'</span></h3><div class="card-meta"><span class="card-price">'+money(p.price+q.price)+'</span><span class="stock-state">'+(ok?'В наличии':'Нет в наличии')+'</span></div><div class="actions"><button class="primary" onclick="addSet(\''+g+'\',\''+h+'\')" '+(ok?'':'disabled')+'>В корзину</button><button onclick="openFit(\''+g+'\',\''+h+'\')">В примерочную</button></div></div></article>'}
+function setCard(g,h){const p=product(g),q=product(h);return '<article class="card set-card" data-ready-key="'+esc(g+'|'+h)+'">'+artHtml(p,h)+'<div class="card-copy"><h3>'+esc(p.name)+'<span class="card-hat">+ '+esc(q.name)+'</span></h3><div class="card-meta"><span class="card-price">'+money(p.price+q.price)+'</span></div><div class="actions"><button class="primary" onclick="addSet(\''+g+'\',\''+h+'\')" >В корзину</button><button onclick="openFit(\''+g+'\',\''+h+'\')">В примерочную</button></div></div></article>'}
 function home(){
  let hero=HERO_MARKUP;
  const parts=state.title.split(':');
@@ -20,7 +20,6 @@ function setCatalogColor(sp,co,button){
  card.querySelectorAll('.swatch').forEach((el,i)=>{el.classList.toggle('active',i===co);el.setAttribute('aria-pressed',String(i===co))});
  card.querySelector('.selected-color').textContent=DATA.species[sp].variants[co].colorName;
  card.querySelector('.card-price').textContent=money(p.price);
- card.querySelector('.stock-state').textContent=available(p.id)?'В наличии':'Нет в наличии';
  const add=card.querySelector('.actions button');add.disabled=!available(p.id);
  add.setAttribute('onclick',"newBundle(['"+p.id+"']);render()");
  card.querySelector('.actions button+button').setAttribute('onclick',"openFit('"+p.id+"','')");
@@ -31,9 +30,9 @@ function catalog(){
  const order=[4,3,0,5,2,1];
  let cards='';
  if(tab==='sets')cards=READY_SETS.map(([g,h])=>setCard(g,h)).join('');
- else if(tab==='g')cards=order.map(sp=>{const co=catalogColors[sp],p=product('G'+(sp+1)+'-'+(co+1));return '<article class="card">'+artHtml(p)+'<div class="card-copy"><h3>'+esc(species[sp])+'</h3><div class="card-meta"><span class="card-price">'+money(p.price)+'</span><span class="stock-state">'+(available(p.id)?'В наличии':'Нет в наличии')+'</span></div><span class="no-hat-label">без шапочки</span>'+colorButtons(sp,co,'catalog')+'<div class="actions"><button class="primary" '+(available(p.id)?'':'disabled')+' onclick="newBundle([\''+p.id+'\']);render()">В корзину</button><button onclick="openFit(\''+p.id+'\',\'\')">В примерочную</button></div></div></article>'}).join('');
- else cards=state.products.filter(p=>p.type===tab).map(p=>'<article class="card">'+artHtml(p)+'<div class="card-copy"><h3>'+esc(p.name)+'</h3><div class="card-meta"><span class="card-price">'+money(p.price)+'</span><span class="stock-state">'+(available(p.id)?'В наличии':'Нет в наличии')+'</span></div><div class="actions"><button class="primary" '+(available(p.id)?'':'disabled')+' onclick="chooseTarget(\''+p.id+'\')">В корзину</button></div></div></article>').join('');
- return '<div class="catalog-page"><h1>Каталог</h1><p class="page-intro">Выбери готовые сочетания или посмотри глюпиков и шапочки отдельно</p><div class="toolbar" role="group" aria-label="Раздел каталога">'+[['sets','Готовые сочетания'],['g','Глюпики'],['h','Шапочки'],['p','Открытки']].map(([id,n])=>'<button class="chip '+(tab===id?'active':'')+'" aria-pressed="'+(tab===id)+'" onclick="tab=\''+id+'\';render()">'+n+'</button>').join('')+'</div>'+(tab==='h'?'<div class="catalog-note"><p>У тебя уже есть глюпик дома? Можешь выбрать ему обновку! Шапочка может сидеть с зазором, например из-за ушек, но держаться будет</p><b>любые три шапочки — 1000 ₽</b></div>':tab==='p'?'<p>Открытка маленькая — 7х5 см. С обратной стороны без линовки, пустая.</p>':'')+'<div class="grid catalog-grid '+(tab==='h'?'hat-catalog':'')+'">'+cards+'</div></div>';
+ else if(tab==='g')cards=order.map(sp=>{const co=catalogColors[sp],p=product('G'+(sp+1)+'-'+(co+1));return '<article class="card">'+artHtml(p)+'<div class="card-copy"><h3>'+esc(species[sp])+'</h3><div class="card-meta"><span class="card-price">'+money(p.price)+'</span></div><span class="no-hat-label">без шапочки</span>'+colorButtons(sp,co,'catalog')+'<div class="actions"><button class="primary" '+(available(p.id)?'':'disabled')+' onclick="newBundle([\''+p.id+'\']);render()">В корзину</button><button onclick="openFit(\''+p.id+'\',\'\')">В примерочную</button></div></div></article>'}).join('');
+ else cards=state.products.filter(p=>p.type===tab).map(p=>'<article class="card">'+artHtml(p)+'<div class="card-copy"><h3>'+esc(p.name)+'</h3><div class="card-meta"><span class="card-price">'+money(p.price)+'</span></div><div class="actions"><button class="primary" '+(available(p.id)?'':'disabled')+' onclick="chooseTarget(\''+p.id+'\')">В корзину</button></div></div></article>').join('');
+ return '<div class="catalog-page"><h1>Каталог</h1><p class="page-intro">Выбери готовые наборы или посмотри глюпиков и шапочки отдельно</p><div class="toolbar" role="group" aria-label="Раздел каталога">'+[['sets','Готовые наборы'],['g','Глюпики'],['h','Шапочки'],['p','Открытки']].map(([id,n])=>'<button class="chip '+(tab===id?'active':'')+'" aria-pressed="'+(tab===id)+'" onclick="tab=\''+id+'\';render()">'+n+'</button>').join('')+'</div>'+(tab==='h'?'<div class="catalog-note"><p>У тебя уже есть глюпик дома? Можешь выбрать ему обновку! Шапочка может сидеть с зазором, например из-за ушек, но держаться будет</p><b>любые три шапочки — 1000 ₽</b></div>':tab==='p'?'<p>Открытка маленькая — 7х5 см. С обратной стороны без линовки, пустая.</p>':'')+'<div class="grid catalog-grid '+(tab==='h'?'hat-catalog':'')+'">'+cards+'</div></div>';
 }
 function fitting(){return '<iframe id="fitting-frame" class="fitting-frame" src="fitting/index.html" title="Примерочная глюпиков" onload="syncFitFrame()"></iframe>'}
 function cart(){return legacyCart()}
@@ -86,11 +85,13 @@ function postcardPicker(bid){showModal('<h2>Выберите открытку</h
 function render(){
  const route=location.hash.slice(1)||'home',routes={home,catalog,fit:fitting,cart,info,about:aboutSection,admin};
  if(route==='fit'&&document.getElementById('fitting-frame')){save();syncFitFrame();return}
+ window.HomeFeatures?.dispose();
  let page=(routes[route]||home)();if(route==='about')page=page.replace('<h2>А почему «глюпики»?</h2>','<h1>А почему «глюпики»?</h1>');
  $('#app').innerHTML=route==='home'?banner()+page:'<div class="page-content '+(route==='fit'?'fit-page-content':'')+'">'+banner()+page+'</div>';
  document.body.dataset.route=route;
  document.querySelectorAll('.navigation a,.footer-links a').forEach(a=>{const current=a.getAttribute('href')==='#'+route;a.classList.toggle('current',current);a.classList.toggle('is-current',current);if(current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  save();if(window.ProductArt)window.ProductArt.mount();
+ if(route==='home')window.HomeFeatures?.mount();
 }
 const menuButton=document.querySelector('.menu-toggle'),menu=document.querySelector('.navigation');
 function setMenu(open){menuButton.setAttribute('aria-expanded',String(open));menu.classList.toggle('is-open',open)}
