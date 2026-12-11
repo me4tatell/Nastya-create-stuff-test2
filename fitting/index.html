@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Примерочная — Собери свой набор</title>
   <link rel="stylesheet" href="./styles.css?v=9" />
-<link rel="stylesheet" href="./theme.css?v=2"></head>
+<link rel="stylesheet" href="./theme.css?v=3"></head>
 <body>
   <!-- Невидимый справочник SVG-паттернов и карандашного фильтра -->
   <svg width="0" height="0" style="position:absolute; width:0; height:0; overflow:hidden;" aria-hidden="true">
@@ -381,7 +381,7 @@
         </div>
 
         <!-- ИТОГ И ФИОЛЕТОВАЯ КНОПКА С ВЕКТОРНЫМ ПАТТЕРНОМ ГЛЮПИКОВ И ШАПОЧЕК -->
-        <div class="summary-card checkout-block" aria-label="Добавление выбранного в корзину"><div class="summary-header"><h1 id="purchaseTitle">Твой набор</h1><button class="link-cart" id="btnViewCart">Посмотреть корзину <span aria-hidden="true">↗</span></button></div><p id="context" class="context" hidden></p><div id="selection" class="summary-items"></div><aside class="promo-hint"><strong>Скидка 200 ₽ на каждые три шапочки</strong><p>Добавь в корзину любые три шапочки — вместе они будут стоить 1 000 ₽. Можно выбрать шапочки для разных наборов.</p></aside><div class="summary-footer"><div class="total-price"><span id="totalLabel">За набор</span><strong class="price-current" id="priceCurrent">1 600 ₽</strong></div><div class="action-space"><div class="cta-trigger">
+        <div class="summary-card checkout-block" aria-label="Добавление выбранного в корзину"><div class="summary-header"><h1 id="purchaseTitle">Твой набор</h1><button class="link-cart" id="btnViewCart">Посмотреть корзину <span aria-hidden="true">↗</span></button></div><p id="context" class="context" hidden></p><div id="selection" class="summary-items"></div><div class="summary-footer"><div class="total-price"><span id="totalLabel">Итого за набор</span><strong class="price-current" id="priceCurrent">1 600 ₽</strong><small class="total-note">до общей скидки в корзине</small></div><div class="action-space"><div class="cta-trigger">
             <button type="button" class="btn-add-to-cart" id="btnAddToCart">
               <!-- Слой 1 (снизу справа): персонаж, который плавно вылезает справа при наведении, и реплика «Курлык!» при нажатии -->
               <span class="cta-peeker" aria-hidden="true">
@@ -443,12 +443,12 @@
                 </span>
               </span>
             </button>
-          </div></div></div><p id="fit-feedback" role="status" aria-live="polite"></p><div class="new-set-block"><button class="btn-new-set" id="btnNewSet"><span aria-hidden="true">＋</span><span>Собрать ещё набор с такой же фигуркой</span></button><p class="explanation">Добавится ещё одна такая же фигурка с выбранной шапочкой.</p></div><div hidden><span id="purchaseSelection"></span><span id="priceBreakdown"></span><span id="priceOld"></span><span id="discountPill"></span><span id="bundleStatus"></span></div></div></section></main>
+          </div></div></div><p id="additionPreview" class="addition-preview" hidden></p><p id="fit-feedback" role="status" aria-live="polite"></p><aside class="promo-hint"><strong>Скидка 200 ₽ на каждые три шапочки</strong><p>Добавь в корзину любые три шапочки — вместе они будут стоить 1 000 ₽. Можно выбрать шапочки для разных наборов.</p></aside><div class="new-set-block"><button class="btn-new-set" id="btnNewSet"><span aria-hidden="true">＋</span><span>Собрать ещё набор с такой же фигуркой</span></button><p class="explanation">Добавится ещё одна такая же фигурка с выбранной шапочкой.</p></div><div hidden><span id="purchaseSelection"></span><span id="priceBreakdown"></span><span id="priceOld"></span><span id="discountPill"></span><span id="bundleStatus"></span></div></div></section></main>
   </div>
 
   <!-- Уведомления -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="./app.js?v=13"></script>
+  <script src="./app.js?v=14"></script>
 </body>
 </html>

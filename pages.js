@@ -43,7 +43,9 @@ function syncFitFrame(){
  const g=fitGlup(),h=product(fit.hat),target=fitTarget();
  if(!g)return;
  const disabled=target?(!h||!available(h.id)):(!available(g.id)||(h&&!available(h.id)));
- sendFit({type:'fit:state',look:{sp:fit.sp,co:fit.co,hatEngineId:h?h.engineId:'none'},target:target?state.bundles.indexOf(target)+1:null,price:target?(h?h.price:0):g.price+(h?h.price:0),glupPrice:g.price,hatPrice:h?h.price:0,glupName:g.name,hatName:h?h.name:'',disabled:!!disabled,hasHat:!!h,bundleCount:state.bundles.length});
+ const items=(target?target.items:[g.id,...(h?[h.id]:[])]).map(product).filter(Boolean).map(p=>({id:p.id,name:p.name,type:p.type,price:p.price}));
+ const setTotal=items.reduce((sum,p)=>sum+p.price,0);
+ sendFit({type:'fit:state',look:{sp:fit.sp,co:fit.co,hatEngineId:h?h.engineId:'none'},target:target?state.bundles.indexOf(target)+1:null,items,setTotal,price:target?(h?h.price:0):g.price+(h?h.price:0),glupPrice:g.price,hatPrice:h?h.price:0,glupName:g.name,hatName:h?h.name:'',disabled:!!disabled,hasHat:!!h,bundleCount:state.bundles.length});
 }
 function acceptLook(look){
  if(!look||!Number.isInteger(look.sp)||!DATA.species[look.sp]||!Number.isInteger(look.co)||!DATA.species[look.sp].variants[look.co])return false;
